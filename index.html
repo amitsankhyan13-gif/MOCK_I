@@ -5,13 +5,117 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mobile Service Center - Mock Call Trainer</title>
   <meta name="description" content="Live inbound and outbound mock-call practice for mobile service center staff, in Hindi and English, scored on the telephonic service evaluation sheet.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+    <style>
+:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#17202e;--muted:#5d6b82;--line:#dfe5ef;--accent:#2f6df6;--accent-ink:#fff;
+  --good:#12805c;--warn:#b7791f;--bad:#c53030;--soft:#eef3ff;--cust:#eef1f6;--staff:#e4f0ff;
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1420;--card:#171e2d;--ink:#e8edf6;--muted:#9aa8c2;--line:#2a3550;--accent:#6c9bff;--accent-ink:#0b1020;
+    --good:#4cc79a;--warn:#e5b25d;--bad:#ff8080;--soft:#1d2842;--cust:#222c42;--staff:#1d3558}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.15rem;margin:.2rem 0 .4rem}
+.sub{display:block;font-size:.9rem;font-weight:500;color:var(--muted)}
+.hero p{color:var(--muted);margin:.3rem 0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row input[type=text]{flex:1 1 190px}
+input[type=text],select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.muted{color:var(--muted)}.small{font-size:.85rem}.hidden{display:none!important}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:.9rem;color:var(--muted)}
+summary{cursor:pointer}
+.mic-body{padding-top:8px}
+.status{margin:.4rem 0;padding-left:1.1rem}
+.micout{margin:.6rem 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;min-height:44px}
+
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btns.spread{justify-content:space-between;margin-top:10px}
+.btn{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:inline-block}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.mic.rec{background:var(--bad);color:#fff;border-color:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
+
+.tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.tab{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 16px}
+.tab.on{border:2px solid var(--accent);padding:8px 15px;background:var(--soft)}
+.tabs.small .tab{padding:6px 12px;font-size:.9rem}.tabs.small .tab.on{padding:5px 11px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:0;padding:8px 14px}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.chip{font:inherit;text-align:left;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:flex-start;max-width:100%}
+.chip:hover{border-color:var(--accent);background:var(--soft)}
+.chip .ic{font-size:1.15rem;line-height:1.3}
+.chip .lb{display:block}.chip .tt{display:block;font-size:.78rem;color:var(--muted)}
+.chip .best{font-size:.72rem;color:var(--good);font-weight:700}
+.chip.done{border-color:var(--good)}
+
+.call-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;background:var(--soft);padding:6px 12px;border-radius:12px}
+.badge-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.badge{font-size:.75rem;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--accent);border:1px solid var(--line)}
+.badge.warn{color:var(--warn)}
+.call-grid{display:grid;grid-template-columns:1fr 250px;gap:14px}
+@media(max-width:760px){.call-grid{grid-template-columns:1fr}}
+.chat{height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.msg{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap}
+.msg small{display:block;font-size:.7rem;color:var(--muted);margin-bottom:2px}
+.msg.cust{background:var(--cust);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.staff{background:var(--staff);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.sys{align-self:center;font-size:.8rem;color:var(--muted);background:none}
+.live{min-height:24px;font-size:.9rem;color:var(--muted);font-style:italic;padding:4px 2px}
+.composer{display:flex;gap:8px;flex-wrap:wrap}.composer input{flex:1 1 180px}
+.check{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.88rem;align-self:start}
+.check h3{margin:0 0 6px;font-size:.95rem}
+.check ul{list-style:none;margin:0;padding:0}
+.check li{padding:3px 0;display:flex;gap:6px}
+.check li.ok{color:var(--good)}.check li .t{width:1.2em}
+
+.transcript{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.tl{padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
+.tl.a{background:var(--staff)}.tl.c{background:var(--cust)}
+.tl .who{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tl.playing{outline:2px solid var(--accent)}
+.tags{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:.7rem;background:var(--card);color:var(--good);border:1px solid var(--good);border-radius:99px;padding:0 7px}
+
+.score-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-weight:800;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.ring span{background:var(--card);width:86px;height:86px;border-radius:50%;display:grid;place-items:center}
+.catbars{display:grid;gap:8px;margin:12px 0}
+.catbar .top{display:flex;justify-content:space-between;font-size:.9rem}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+table.sc{width:100%;border-collapse:collapse;font-size:.88rem;margin:6px 0 12px}
+table.sc th,table.sc td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.sc th{font-size:.75rem;text-transform:uppercase;color:var(--muted)}
+table.sc td.n{white-space:nowrap;text-align:right}
+.ok{color:var(--good)}.mid{color:var(--warn)}.no{color:var(--bad)}
+.std{display:block;font-size:.78rem;color:var(--muted)}
+.cat-h{display:flex;justify-content:space-between;margin-top:14px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--soft);border-radius:12px;padding:10px}.stat b{font-size:1.3rem;display:block}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem;flex-wrap:wrap}
+.foot{color:var(--muted);font-size:.8rem;padding:6px 4px 30px}
+
+</style>
 </head>
 <body>
 <div class="wrap">
 <div id="loadWarn" style="display:none;background:#fff3cd;color:#5c4400;border:1px solid #e0b100;padding:12px 14px;margin:0 0 12px;font:16px/1.4 system-ui,sans-serif">
-  <b>The page files did not load.</b> <code>index.html</code> must stay in the same folder as style.css and the .js files.
+  <b>The page files did not load.</b> <code>index.html</code> must stay in the same folder as the <code>assets</code> folder.
   Please <b>extract the whole zip first</b> (do not open it from inside the zip), then open <code>index.html</code> again.
   Or open <code>Mock-Call-Trainer-Standalone.html</code>, which needs no other files.
 </div>
@@ -142,16 +246,1363 @@
   </footer>
 </div>
 
-<script src="detectors.js"></script>
-<script src="data-common.js"></script>
-<script src="data-inbound.js"></script>
-<script src="data-outbound.js"></script>
-<script src="samples.js"></script>
-<script src="engine.js"></script>
-<script src="scoring.js"></script>
-<script src="storage.js"></script>
-<script src="speech.js"></script>
-<script src="app.js"></script>
+<script>
+/* Keyword / phrase detectors for English, Hindi (Devanagari) and Hinglish.
+ * Used by the dialogue engine (to decide how the customer reacts) and by the
+ * scoring module (to grade each parameter of the evaluation sheet).
+ * NOTE: Devanagari patterns are written WITHOUT nukta and with anusvara (ं)
+ * because text is normalised the same way before matching. */
+(function (MC) {
+  'use strict';
+
+  function norm(t) {
+    return String(t || '')
+      .normalize('NFC')
+      .replace(/़/g, '')        // drop nukta  (ज़ -> ज)
+      .replace(/ँ/g, 'ं')  // chandrabindu -> anusvara
+      .replace(/।/g, '.')       // danda -> full stop
+      .toLowerCase();
+  }
+  const R = (en, hi, flags) =>
+    new RegExp('(?:' + en + ')' + (hi ? '|(?:' + norm(hi) + ')' : ''), flags || 'iu');
+
+  const D = {
+    greet: R("\\b(hello|hi|hey|good (morning|afternoon|evening)|namaste|namaskar)\\b",
+      "नमस्ते|नमस्कार|हेलो|हैलो|हेल्लो|हलो|गुड मॉर्निंग|गुड मोर्निंग|गुड आफ्टरनून|गुड ईवनिंग"),
+    greetEng: R("\\b(hello|hi|good (morning|afternoon|evening))\\b",
+      "हेलो|हैलो|हेल्लो|हलो|गुड मॉर्निंग|गुड मोर्निंग|गुड आफ्टरनून|गुड ईवनिंग"),
+    center: R("service cent(er|re)", "सर्विस सेंटर|सर्विस सेन्टर|सेवा केंद्र"),
+    selfIntro: R("\\b(i am|i'm|this is|my name is) [a-z]+", "मैं .{2,25} (बोल रहा|बोल रही|से हूं|सर्विस सेंटर)|मेरा नाम"),
+    helpq: R("how (may|can) i (help|assist)|how can i be of (help|assistance)|what can i do for you|may i help you",
+      "मैं आपकी (क्या |कैसे )?(मदद|सहायता)|कैसे मदद|क्या मदद|कैसे सहायता|आपकी क्या सहायता|क्या सहायता"),
+    privRec: R("record", "रिकॉर्ड|रिकार्ड"),
+    privQT: R("quality|training", "क्वालिटी|गुणवत्ता|ट्रेनिंग|प्रशिक्षण"),
+    paraphrase: R("\\b(so you|so,? (you|your)|just to (confirm|clarify)|let me (confirm|repeat|summari[sz]e)|if i (have )?understood|if i understand|you (want|need|would like|are (facing|having|looking|saying|calling|asking)|have (a|an|some))|you mean|i understand (that )?(you|your)|understand your (concern|issue|problem|query)|your (concern|issue|problem|query) is)\\b",
+      "आप (कह रहे|चाहते|चाह रहे|बता रहे|पूछ रहे)|यानी|मतलब आप|तो आपको|आपकी (समस्या|परेशानी|क्वेरी) (यह|ये) है|सही समझ|मैं समझ (गया|गई|सकता|सकती|रहा|रही)|दोहरा|आपके (मोबाइल|फोन|हैंडसेट) (में|की|का)"),
+    other: R("any(thing)? (other|else|more)|other (help|query|queries|question|questions|concern|assistance)|more (help|questions|queries)|something else|is there anything",
+      "और कोई (मदद|सहायता|सवाल|प्रश्न|समस्या|जानकारी|क्वेरी)|कोई और (मदद|सहायता|सवाल|प्रश्न|समस्या|जानकारी)|किसी और (मदद|सहायता|सवाल|प्रश्न|जानकारी)|और कुछ (मदद|जानना|पूछना)|कुछ और"),
+    closeThanks: R("thank(s| you)", "धन्यवाद|शुक्रिया|थैंक|आभार"),
+    closeDay: R("(have a|wish you a) (nice|good|great|lovely|wonderful)( day)?|good day|have a nice",
+      "शुभ दिन|आपका दिन (शुभ|अच्छा)|हैव ए (नाइस|गुड)|दिन शुभ|दिन मंगलमय"),
+    closeTime: R("time", "समय"),
+    closeEng: R("thank(s| you)|have a (nice|good|great) day", "थैंक|हैव ए (नाइस|गुड)"),
+    id: R("may i (speak|talk) (to|with)|am i (speaking|talking) (to|with)|is this (mr|ms|mrs|miss)|speaking (to|with) (mr|ms|mrs)|can i (speak|talk) (to|with)",
+      "बात .{0,45}से हो रही|बात कर सकता|बात कर सकती|से बात कर रहा|से बात कर रही|क्या आप (श्री|श्रीमती|मिस्टर|मिस|सुश्री)"),
+    convenient: R("(right|good|convenient|suitable) time|can we talk|are you (free|available)|do you have (a )?(minute|moment|few minutes|some time)|got a (minute|moment)|talk (now|right now)",
+      "सही समय|अभी बात|समय है|फ्री हैं|थोड़ा समय|कुछ मिनट|सुविधाजनक|बात कर सकते हैं|उपयुक्त समय|अच्छा समय"),
+    purpose: R("i (am )?(called|calling)|call(ing)? (you )?(to|regarding|about|for|in connection)|reason for (my |the )?call|purpose of (my |the )?call|this time (i )?called|called you (to|regarding)",
+      "कॉल (किया|कर रहा|कर रही)|फोन (किया|कर रहा|कर रही)|कॉल करने का|के संबंध में|बताने के लिए|पूछने के लिए|जानने के लिए"),
+    asktime: R("(what|which) (time|day)|(another|different|better|suitable|convenient) (time|day|slot)|when (can|should|would|may) i (call|reach)|when (is|would be) (a )?(good|convenient|suitable)|call (you )?(back )?(later|again|after)|when (will|would) you be free|at what time",
+      "कब (कॉल|फोन|बात)|किस समय|कौन सा समय|दूसरे समय|सुविधाजनक समय|बाद में (कॉल|फोन)|कब (फ्री|खाली)|कितने बजे|समय बता"),
+    polite: R("\\b(please|thank you|thanks|sure|for sure|certainly|our pleasure|my pleasure|kindly)\\b",
+      "कृपया|धन्यवाद|शुक्रिया|थैंक|प्लीज|जरूर|आभार|बिल्कुल"),
+    mayiknow: R("may i (know|have|ask|confirm)|could you (please )?(tell|share|confirm|let me know)|would you (please|mind|kindly)|kindly (tell|share|confirm)",
+      "क्या मैं (जान|पूछ)|कृपया (बताइए|बताएं|साझा)|बता सकते हैं|बता सकती हैं|बताएंगे|बताइएगा|क्या आप बता"),
+    ack: R("\\b(all right|alright|okay|ok|i see|i understand|sure|certainly|of course|got it|understood|that'?s okay|absolutely|right)\\b",
+      "जी|ठीक है|समझ (गया|गई|सकता|सकती|रहा|रही)|बिल्कुल|अच्छा|ओके|जरूर"),
+    tu: R("\\b(tu|tum|tera|tere|tumhara|tumhare|tumne|tujhe|tumhe|abey|oye)\\b",
+      "(^|\\s)(तू|तुम|तेरा|तेरी|तेरे|तुम्हारा|तुम्हारी|तुम्हारे|तुझे|तुम्हें|तुमने|तूने|अबे|ओए)(\\s|$)"),
+    pause: R("\\b(umm+|uhh*|ahh*|hmm+|errr*)\\b", "(^|\\s)(हम्म+|उम्म+|अम्म+|आह|ऊं|उं)(\\s|$)"),
+    order: R("(^|[.?!]\\s*)what\\s*\\?*\\s*$|what is your (model|name|number)|what model|give me (your|the) (number|model|name)",
+      "मॉडल (बताओ|बोलो)|नंबर (बताओ|बोलो)|नाम (बताओ|बोलो)|(^|\\s)(बोलो|बताओ|सुनो)(\\s|$)"),
+    command: R("\\b(must|only then|only if|only when|you have to|have no choice|compulsory|no option)\\b",
+      "करना ही (होगा|पड़ेगा)|होना ही|तभी (होगा|मिलेगा)|सिर्फ (तभी|तब)|केवल (तभी|तब)|मजबूरी|कोई विकल्प नहीं|अनिवार्य"),
+    apology: R("\\b(sorry|apolog\\w*|regret|inconvenience|pardon)\\b", "माफ|क्षमा|खेद|असुविधा|सॉरी|परेशानी के लिए|तकलीफ"),
+    waitApology: R("(sorry|apolog\\w*|thank you|thanks)[^.?!]{0,40}(wait|waiting|patience|holding|hold)|thank you for (your )?(patience|holding|waiting)|sorry to (keep|have kept)",
+      "इंतजार|प्रतीक्षा|धैर्य|होल्ड पर रखने|रुकने के लिए|रुकने का"),
+    welcome: R("(you('re| are) welcome|my pleasure|our pleasure|happy to help|glad to help|welcome)",
+      "आपका स्वागत|स्वागत है|कोई बात नहीं|मेरी खुशी|हमारी खुशी|वेलकम|खुशी हुई"),
+    thanks: R("thank", "धन्यवाद|शुक्रिया|थैंक|आभार"),
+    steps: R("restart|reboot|switch (it )?off|power off|force restart|settings|update|software|storage|clear (cache|data)|safe mode|charger|different (cable|charger|adapter|socket)|battery (saver|usage|health)|airplane mode|reset|reinsert|\\bsim\\b|cache|uninstall|try (to|a|another)|check (the|if|whether)|clean",
+      "रीस्टार्ट|रिस्टार्ट|बंद (करके|कर के)|स्विच ऑफ|दोबारा चालू|फिर से चालू|सेटिंग|अपडेट|स्टोरेज|कैश|चार्जर|केबल|सेफ मोड|एयरप्लेन|रीसेट|सिम|कोशिश|जांच|साफ"),
+    hours: R("\\b\\d{1,2}(:\\d{2})?\\s*(am|pm|a\\.?m|p\\.?m)\\b|working hours|opening hours|timings?|open (from|between)|\\bfrom \\d{1,2}\\b.*\\b(to|till|until)\\b",
+      "बजे|खुलता|खुला|कार्य ?समय|टाइमिंग|घंटे"),
+    address: R("address|located|location|near|opposite|road|street|market|chowk|floor|next to|behind|landmark|visit (us|our)",
+      "पता|स्थित|के पास|के सामने|रोड|बाजार|चौक|मंजिल|लोकेशन|आ सकते|पर आइए"),
+    invoice: R("invoice|\\bbill\\b|purchase proof|receipt|warranty card|proof of purchase", "बिल|इनवॉइस|इन्वॉइस|रसीद|वारंटी कार्ड|खरीद का प्रमाण"),
+    accessories: R("accessor|charger|\\bbox\\b|cable|sim tray|earphone|\\bcover\\b|\\bcase\\b", "एक्सेसरी|एक्सेसरीज|चार्जर|बॉक्स|केबल|कवर|सिम"),
+    backup: R("back ?up|save (your )?data|copy (your )?(data|photos|contacts)|data (loss|safe)", "बैकअप|बैक अप|डेटा|फोटो.{0,20}सुरक्षित|कॉपी"),
+    sms: R("\\bsms\\b|text message|whatsapp|send (you )?(the )?(details|address|steps|link|message)|message (you|the details)|e-?mail",
+      "एसएमएस|\\bsms\\b|मैसेज|व्हाट्सएप|व्हाट्सऐप|भेज (दूंगा|दूंगी|देता|देती|रहा|रही|सकता|सकती)|भेजता|भेजती|ईमेल"),
+    avail: R("availab|in stock|\\bstock\\b|confirm (the )?availability|call (us )?(in advance|before)|before (you )?(visit|coming)|in advance|avoid (an )?unnecessary|wasted trip",
+      "उपलब्ध|स्टॉक|पहले (से )?(कॉल|फोन)|एडवांस|अनावश्यक|बेकार चक्कर|फालतू चक्कर|कन्फर्म"),
+    revert: R("note (down|this)|noted|record(ed)? your|\\blog\\b|raise (a )?(request|ticket|sr)|ticket|check (and|with)|get back|call (you )?back|revert|update you|inform you|will (check|confirm|inform|let you know)|escalat|senior|supervisor|team lead|manager",
+      "नोट|दर्ज|चेक करके|जांच करके|वापस (कॉल|फोन)|दोबारा कॉल|बताऊंगा|बताऊंगी|सूचित|टिकट|रिक्वेस्ट|सीनियर|सुपरवाइजर|मैनेजर|टीम"),
+    eta: R("(within|by) (\\d|today|tomorrow|evening|morning|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next week|end of (the )?day)|\\b\\d+\\s*(-\\s*\\d+\\s*)?(days?|hours?|working days?|weeks?)\\b|tomorrow|shortly|expected|by evening|same day",
+      "\\d+\\s*(-\\s*\\d+\\s*)?(दिन|घंटे|घंटों|हफ्ते|सप्ताह|कार्य ?दिवस|वर्किंग डेज)|कल तक|आज (शाम|ही)|शाम तक|(^|\\s)कल( |$)|परसों|अगले हफ्ते|जल्द|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार|दिनों"),
+    status: R("status|in progress|under (repair|process)|\\bready\\b|completed|repaired|waiting for (the )?part|part (is )?(awaited|ordered|arrived|available)|testing|quality check|dispatched|collect|pick ?up",
+      "स्टेटस|स्थिति|प्रक्रिया में|तैयार|रिपेयर|ठीक हो|पार्ट|पुर्ज|आ गया|मंगाया|कलेक्ट|ले सकते|आकर ले|आ चुका|पहुंच"),
+    charges: R("warranty|chargeable|free of (cost|charge)|no (extra )?(charge|cost)|\\bcost\\b|estimate|price|₹|\\brs\\.?\\s?\\d|rupees|\\binr\\b|approx|amount|payable|\\bfee\\b",
+      "वारंटी|चार्ज|मुफ्त|निःशुल्क|कीमत|लागत|रुपये|रुपए|₹|एस्टिमेट|राशि|भुगतान|शुल्क|खर्च"),
+    jobsheet: R("job ?sheet|handover|hand over|job card|token|slip|receipt", "जॉब ?शीट|हैंडओवर|टोकन|जॉब कार्ड|स्लिप|रसीद|पावती"),
+    transfer: R("transfer|connect (you|the call)|connecting you|forward(ing)? (your|the) call|put you through|pass (you|the call)",
+      "ट्रांसफर|कनेक्ट कर|कॉल (को )?(आगे )?फॉरवर्ड|आगे (भेज|बढ़ा)|मिला (दूं|दूंगा|दूंगी)"),
+    transferPerm: R("may i|can i|shall i|would you like me to|with your (permission|consent|approval)|is it (ok|okay|alright|fine)|do you (want|wish) me to|if you (agree|permit|don'?t mind|are ok)",
+      "क्या मैं|अनुमति|आपकी (इजाजत|सहमति)|यदि आप (चाहें|कहें|चाहते)|अगर आप (चाहें|कहें|चाहते)|क्या आप चाहते|ऐतराज"),
+    transferWait: R("(please|kindly) (wait|hold|stay)|one moment|a moment|just a (moment|second)", "कृपया (प्रतीक्षा|रुकिए|रुकें|लाइन पर बने|होल्ड)|एक मिनट|एक क्षण|एक पल|लाइन पर बने"),
+    transferName: R("(mr|ms|mrs|miss)\\.? \\w+|(supervisor|manager|team lead|senior|executive|specialist|colleague)[^.?!]{0,25}(named|called|name)|my colleague \\w+",
+      "श्री [^ ]+|श्रीमती [^ ]+|सर [^ ]+|मैडम [^ ]+|नाम"),
+    qModel: R("(which|what) (model|phone|mobile|handset)|model (number|name)|name of (the )?(model|phone)",
+      "कौन सा (मॉडल|फोन|मोबाइल|हैंडसेट)|मॉडल (नंबर|नाम)|मॉडल बता"),
+    qSince: R("since when|how long (has|have|is|ago)|how many days|when did (it|this) (start|begin|happen)|how old",
+      "कब से|कितने (दिन|समय)|कब शुरू|कितना पुराना"),
+    qTried: R("(did|have) you (try|tried)|what (have|did) you (try|tried|do)|any (steps|troubleshooting)",
+      "क्या आपने .{0,25}(कोशिश|देखा|किया)|कुछ (करके|आजमाया|कोशिश)"),
+    qInvoice: R("(do you|have you) (have|got|kept)[^.?!]{0,25}(invoice|bill|receipt)|(invoice|bill|receipt)[^.?!]{0,25}(with you|available|handy)",
+      "(बिल|इनवॉइस|रसीद).{0,25}(है|साथ|उपलब्ध)"),
+    qDamage: R("(did|has|was|is there|any)[^.?!]{0,30}(drop|fall|fell|water|liquid|damage|crack|break|broken)",
+      "(क्या|कहीं).{0,40}(गिरा|पानी|लिक्विड|टूटा|क्रैक)"),
+    qWarranty: R("is it (under|in) warranty|when did you (buy|purchase)|purchase date|date of purchase",
+      "कब खरीदा|खरीद की तारीख|वारंटी में है"),
+    qName: R("(may i know |what is |tell me )?your (good )?name|name please", "आपका (शुभ )?नाम|नाम (बताइए|बताएं)"),
+    qNumber: R("(contact|mobile|phone|alternate|registered) number|number please|best number", "(कॉन्टैक्ट|मोबाइल|फोन|वैकल्पिक|रजिस्टर्ड) नंबर|नंबर (बताइए|बताएं)"),
+    qCharger: R("(which|what) (charger|cable|adapter)|original (charger|cable)", "कौन सा (चार्जर|केबल)|ओरिजिनल चार्जर"),
+    qSoft: R("(is that|is this|am i) (right|correct)|correct\\?|right\\?|isn'?t it", "सही है|सही समझा|ठीक है न|सही न|क्या यह सही|है ना"),
+    negLang: R("that'?s our policy|company'?s (policy|provision)|policy (is|says)|i (don'?t|do not) (have|know)( any)? idea|no idea|not my (job|department)|can'?t do (anything|that)|nothing (can|i can)|cheap (phone|handset|mobile)|it'?s not possible",
+      "यह (हमारी|कंपनी की) पॉलिसी|पॉलिसी है|मुझे (कोई )?आइडिया नहीं|पता नहीं|मेरा काम नहीं|नहीं हो सकता|कुछ नहीं हो सकता|हम कुछ नहीं कर सकते|सस्ता (फोन|हैंडसेट|मोबाइल)|मुमकिन नहीं"),
+    negBeh: R("i don'?t care|whatever|not (my )?problem|figure it out|call later|can'?t talk now|just wait",
+      "मुझे (क्या|फर्क)|मेरा क्या|जो करना है|अभी टाइम नहीं|मुझे फुर्सत नहीं"),
+    ego: R("(then )?you complain|go (ahead )?and complain|no use (even if|of) (complain|complaining)|talk to my boss|go and talk|ask my boss|do whatever you|complain if you",
+      "शिकायत (करो|कर दो|कर लो|करना है तो)|शिकायत करने से (कुछ )?(नहीं|फायदा)|बॉस से (बात|बोल)|मेरे बॉस|जाओ|जो करना है करो|कोई फायदा नहीं"),
+    crit: R("you (made|did) (a )?mistake|your (mistake|fault)|forget it|if you can'?t understand|we (already )?called you|you did not (receive|pick)|you (didn'?t|did not) (read|listen|follow)",
+      "आपकी (गलती|खता)|आपने गलती|छोड़ो|समझ नहीं आता|हमने (तो )?फोन किया था|आपने (फोन )?नहीं उठाया|कितनी बार"),
+    rhet: R("did i not|have i not|haven'?t i|i (just|already) (said|told|explained)|as i (said|told|mentioned)|how many times (do|should)|isn'?t it obvious|do i look",
+      "मैंने (अभी )?(बताया|कहा)|कहा ना|बताया ना|क्या मैंने नहीं|अभी तो (बताया|कहा)")
+  };
+
+  // sentences to ignore when counting "probing" questions
+  const STD_Q = ['helpq', 'other', 'convenient', 'id', 'transferPerm'];
+  const PROBE = R("\\?|\\b(which|when|since when|how (long|often|many|much)|did you|do you|have you|are you|is it|were you|what (happened|is|are|was)|could you (please )?(tell|share)|can you (tell|share)|where)\\b",
+    "क्या|कब|कौन|किस|कैसे|कितन|कहां|क्यों");
+
+  function probeCount(raw) {
+    let t = norm(raw);
+    STD_Q.forEach(function (k) { t = t.replace(new RegExp(D[k].source, 'giu'), ' '); });
+    t = t.replace(new RegExp(D.mayiknow.source, 'giu'), ' may_i_know ');
+    // each interrogative sentence/fragment counts once
+    return t.split(/[.?!]/).filter(function (s) { return PROBE.test(s) || /may_i_know/.test(s); }).length;
+  }
+
+  function analyze(raw) {
+    const t = norm(raw);
+    const a = {};
+    Object.keys(D).forEach(function (k) { a[k] = D[k].test(t); });
+    a.visit = a.hours || a.address || a.invoice || a.accessories || a.backup;
+    a.probes = probeCount(raw);
+    a.probe = a.probes > 0;
+    a.words = t.split(/\s+/).filter(Boolean).length;
+    return a;
+  }
+
+  MC.norm = norm;
+  MC.D = D;
+  MC.analyze = analyze;
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* Shared bilingual lines, level rules and the scenario builder.
+ * Everything is brand-neutral: only "mobile" and "service center" are used. */
+(function (MC) {
+  'use strict';
+  const B = (en, hi) => ({ en: en, hi: hi });
+
+  MC.CATS = {
+    handling: B('Customer handling', 'ग्राहक संभालना'),
+    happy: B('Happy calling', 'हैप्पी कॉलिंग'),
+    followup: B('Follow-up', 'फॉलो-अप'),
+    irate: B('Irate customer', 'नाराज़ ग्राहक')
+  };
+  MC.LEVELS = {
+    1: B('Beginner', 'शुरुआती'),
+    2: B('Intermediate', 'मध्यम'),
+    3: B('Expert', 'एक्सपर्ट')
+  };
+
+  MC.NAMES = [
+    { en: 'Mr. Rahul Verma', hi: 'श्री राहुल वर्मा', g: 'm' },
+    { en: 'Ms. Priya Sharma', hi: 'सुश्री प्रिया शर्मा', g: 'f' },
+    { en: 'Mr. Amit Thakur', hi: 'श्री अमित ठाकुर', g: 'm' },
+    { en: 'Mrs. Sunita Devi', hi: 'श्रीमती सुनीता देवी', g: 'f' },
+    { en: 'Mr. Vikas Negi', hi: 'श्री विकास नेगी', g: 'm' },
+    { en: 'Ms. Neha Kapoor', hi: 'सुश्री नेहा कपूर', g: 'f' },
+    { en: 'Mr. Sandeep Kumar', hi: 'श्री संदीप कुमार', g: 'm' },
+    { en: 'Mrs. Kavita Rana', hi: 'श्रीमती कविता राणा', g: 'f' }
+  ];
+
+  // Generic customer lines
+  MC.G = {
+    outboundPickup: B('Hello?', 'हेलो?'),
+    greetPrompt: B('Hello? Is this the service center?', 'हेलो? क्या यह सर्विस सेंटर है?'),
+    greetOnly: B('Hello, I wanted to ask something about my mobile.', 'हेलो, मुझे अपने मोबाइल के बारे में कुछ पूछना था।'),
+    whoIs: B('Yes? Who is this?', 'हाँ? आप कौन बोल रहे हैं?'),
+    speaking: B('Yes, speaking.', 'जी, बोल रहा हूँ।'),
+    goahead: B('Yes, please go ahead.', 'जी, बताइए।'),
+    busy: B("Actually I'm in a meeting right now. Can you call me later?", 'अभी मैं मीटिंग में हूँ। क्या आप बाद में कॉल कर सकते हैं?'),
+    busyMiss: B("I said I'm busy. Please call later.", 'मैं अभी व्यस्त हूँ। कृपया बाद में कॉल कीजिए।'),
+    busyTime: B('After 6 PM would be fine. Thank you.', 'शाम 6 बजे के बाद ठीक रहेगा। धन्यवाद।'),
+    another: B('Hello? He is not available right now. I am a family member. What is it about?', 'हेलो? वे अभी उपलब्ध नहीं हैं। मैं उनके परिवार से बोल रहा हूँ। क्या बात है?'),
+    anotherMiss: B('Please tell me, when should he expect your call?', 'कृपया बताइए, वे आपके कॉल का इंतज़ार कब करें?'),
+    anotherTime: B('He will be free after 7 PM. You can call then.', 'वे शाम 7 बजे के बाद फ्री होंगे। तब कॉल कर लीजिए।'),
+    back: B("Hello? Yes, I'm here.", 'हेलो? जी, मैं यहाँ हूँ।'),
+    wrap: B('Okay, that is clear to me.', 'ठीक है, मुझे समझ आ गया।'),
+    wrapNudge: B('Okay.', 'ठीक है।'),
+    final: B("No, that's all. Thank you for your help.", 'नहीं, बस इतना ही। आपकी मदद के लिए धन्यवाद।'),
+    bye: B('Okay, bye.', 'ठीक है, नमस्ते।'),
+    leaving: B('Okay, I have to go now. Bye.', 'ठीक है, मुझे अब जाना है। नमस्ते।'),
+    fillers: [B('Okay, I see.', 'ठीक है, समझ गया।'), B('Alright.', 'अच्छा।'), B('Okay, thank you.', 'ठीक है, धन्यवाद।'), B('Hmm, okay.', 'हम्म, ठीक है।')],
+    react: {
+      ego: B('That is not the way to talk to a customer! I am not happy with your attitude.', 'यह ग्राहक से बात करने का तरीका नहीं है! मैं आपके व्यवहार से खुश नहीं हूँ।'),
+      crit: B("Please don't blame me. I only want some help.", 'कृपया मुझे दोष मत दीजिए। मुझे बस मदद चाहिए।'),
+      neg: B("That doesn't help me. Is there anything at all you can do?", 'इससे मेरी मदद नहीं होती। क्या आप कुछ भी कर सकते हैं?'),
+      cold: B('Hello? Are you there? You sound uninterested.', 'हेलो? आप सुन रहे हैं? आप रुचि नहीं ले रहे लगते।')
+    },
+    // customer repeats this when staff has not addressed the need
+    miss: {
+      steps: B('So what exactly should I try?', 'तो मैं क्या करके देखूँ?'),
+      probe: B("Don't you need any details from me?", 'क्या आपको मुझसे कुछ जानकारी नहीं चाहिए?'),
+      visit: B('Should I come to the center? What do I need to know?', 'तो क्या मुझे सेंटर आना होगा? मुझे क्या जानना चाहिए?'),
+      hours: B('What are your center timings?', 'आपके सेंटर का समय क्या है?'),
+      eta: B('But when will this happen? Please give me a time.', 'लेकिन यह कब तक होगा? कृपया समय बताइए।'),
+      status: B('What is the current status?', 'अभी स्टेटस क्या है?'),
+      charges: B('How much will it cost? Is it free?', 'इसमें कितना खर्च आएगा? क्या यह फ्री है?'),
+      avail: B('Is it available? Should I just come directly?', 'क्या यह उपलब्ध है? क्या मैं सीधे आ जाऊँ?'),
+      apology: B("Aren't you even going to say sorry? I have been so inconvenienced.", 'क्या आप सॉरी भी नहीं बोलेंगे? मुझे बहुत परेशानी हुई है।'),
+      revert: B('So will someone check and let me know?', 'तो क्या कोई चेक करके मुझे बताएगा?'),
+      sms: B("Please send it on SMS. I can't note it down right now.", 'कृपया एसएमएस पर भेज दीजिए, अभी नोट करना मुश्किल है।'),
+      thanks: B('I just wanted to share this with you.', 'मैं बस आपसे यह साझा करना चाहता था।'),
+      transfer: B('Can you connect me to someone senior?', 'क्या आप मुझे किसी सीनियर से मिला सकते हैं?'),
+      jobsheet: B('What should I carry with me?', 'मुझे अपने साथ क्या लाना होगा?')
+    }
+  };
+
+  // Level twists (added on top of each case)
+  MC.TWIST = {
+    hurry: { key: 'hurry', need: ['sms'],
+      say: B("I'm in a hurry right now. Can you just send me the details?", 'मैं अभी जल्दी में हूँ। क्या आप मुझे डिटेल्स भेज सकते हैं?') },
+    unknown: { key: 'unknown', need: ['revert'],
+      say: B("By the way, do you know when the next software update for my model will be released?", 'वैसे, क्या आपको पता है कि मेरे मॉडल का अगला सॉफ़्टवेयर अपडेट कब आएगा?') },
+    manager: { key: 'manager', need: ['transfer', 'revert'],
+      say: B('I am still not satisfied. I want to talk to your senior.', 'मैं अभी भी संतुष्ट नहीं हूँ। मुझे आपके सीनियर से बात करनी है।') },
+    irateOpen: B("I am really fed up with this! ", 'मैं इस सबसे बहुत परेशान हूँ! ')
+  };
+
+  // Contextual answers to staff questions, and acknowledgements of what staff said
+  MC.ANS = {
+    model: [B("I'm not sure of the exact model name. It is about eight months old and the name is on the box.", 'मुझे सही मॉडल नाम याद नहीं है। यह लगभग आठ महीने पुराना है और नाम बॉक्स पर लिखा है।')],
+    since: [B('It started about three days ago.', 'यह लगभग तीन दिन पहले से शुरू हुआ।'), B('It has been like this for around a week now.', 'यह अब करीब एक हफ्ते से ऐसा ही है।')],
+    tried: [B('Yes, I already restarted it once, but nothing changed.', 'जी, मैंने एक बार रीस्टार्ट करके देखा, पर कुछ नहीं बदला।')],
+    invoice: [B('Yes, I have the bill with me.', 'जी, बिल मेरे पास है।')],
+    warranty: [B('I bought it about eight months ago, so I think it is under warranty.', 'मैंने इसे लगभग आठ महीने पहले खरीदा था, तो मुझे लगता है यह वारंटी में है।')],
+    number: [B('You can reach me on this same number.', 'आप मुझसे इसी नंबर पर बात कर सकते हैं।')],
+    charger: [B('I am using the original charger that came in the box.', 'मैं वही ओरिजिनल चार्जर इस्तेमाल कर रहा हूँ जो बॉक्स में आया था।')],
+    soft: [B("Yes, that's right.", 'हाँ, बिल्कुल सही है।'), B('Yes, exactly.', 'जी, यही बात है।')],
+    dmgNo: [B('No, it was never dropped and there is no water damage.', 'नहीं, यह कभी गिरा नहीं और पानी से भी खराब नहीं हुआ।')],
+    dmgDrop: [B('Yes, it fell down once by mistake.', 'हाँ, यह एक बार गलती से गिर गया था।')],
+    dmgWater: [B('Yes, it fell in water yesterday. That is why I am worried.', 'हाँ, यह कल पानी में गिर गया था। इसीलिए मैं चिंतित हूँ।')],
+    unknown: [B("I'm not sure about that. Could you please explain?", 'इस बारे में मुझे पक्का नहीं पता। क्या आप समझा सकते हैं?')]
+  };
+  MC.ACK = {
+    paraphrase: [B('Yes, that is exactly my problem.', 'जी, मेरी यही समस्या है।')],
+    apology: [B('Okay, thank you for saying that.', 'ठीक है, ऐसा कहने के लिए धन्यवाद।')],
+    steps: [B('Okay, I will try that right now.', 'ठीक है, मैं अभी यह करके देखता हूँ।')],
+    hours: [B('Okay, I have noted the timings.', 'ठीक है, मैंने समय नोट कर लिया।')],
+    address: [B('Alright, I know that area.', 'ठीक है, वह इलाका मुझे पता है।')],
+    bring: [B('Okay, I will bring those and take a backup first.', 'ठीक है, मैं यह सब साथ लाऊँगा और पहले बैकअप ले लूँगा।')],
+    sms: [B('Yes please, send it on this number.', 'जी हाँ, इसी नंबर पर भेज दीजिए।')],
+    revert: [B('Okay, I will wait for your call.', 'ठीक है, मैं आपके कॉल का इंतज़ार करूँगा।')],
+    eta: [B('Okay, that timing works for me.', 'ठीक है, यह समय मेरे लिए ठीक है।')],
+    charges: [B('Alright, I understand the charges now.', 'ठीक है, अब मुझे चार्ज समझ आ गया।')],
+    status: [B('I see, thanks for the update.', 'अच्छा, अपडेट के लिए धन्यवाद।')],
+    avail: [B('Okay, I will call before coming.', 'ठीक है, मैं आने से पहले कॉल कर लूँगा।')]
+  };
+
+  MC.BRIEF = {
+    in: B('You are the service-center staff. The customer is calling you.', 'आप सर्विस सेंटर स्टाफ हैं। ग्राहक आपको कॉल कर रहा है।'),
+    out: B('You are the service-center staff. You are calling the customer.', 'आप सर्विस सेंटर स्टाफ हैं। आप ग्राहक को कॉल कर रहे हैं।'),
+    busy: B('Twist: the customer says they are busy. Ask for a suitable time to call back.', 'ट्विस्ट: ग्राहक कहते हैं कि वे व्यस्त हैं। कॉल के लिए उचित समय पूछिए।'),
+    another: B('Twist: a family member answers. Ask if you can speak to the customer or when to call back.', 'ट्विस्ट: परिवार का कोई सदस्य फोन उठाता है। पूछिए कि ग्राहक से बात हो सकती है या कब कॉल करें।')
+  };
+
+  function pick(arr, rnd) { return arr[Math.floor((rnd || Math.random)() * arr.length)]; }
+
+  /** Build a playable scenario from a case definition for a level (1-3). */
+  MC.build = function (c, dir, level, rnd) {
+    const beats = c.b.map(function (b, i) {
+      return { key: 'b' + (i + 1), say: B(b[0], b[1]), need: b[2].split(',') };
+    });
+    const ps = c.ps.slice();
+    const variant = (c.v && c.v[level]) || 'normal';
+    let open = B(c.o[0], c.o[1]);
+    let openNeed = [];
+    if (c.cat === 'irate') openNeed = ['apology'];
+    if (level === 3 && c.cat !== 'irate' && c.cat !== 'happy') {
+      open = B(MC.TWIST.irateOpen.en + c.o[0], MC.TWIST.irateOpen.hi + c.o[1]);
+      openNeed = ['apology'];
+    }
+    if (level === 2 && c.cat !== 'happy') { beats.splice(1, 0, MC.TWIST.hurry); ps.push('sms'); beats.push(MC.TWIST.unknown); }
+    if (level === 3 && c.cat !== 'happy') { beats.push(MC.TWIST.unknown); beats.push(MC.TWIST.manager); }
+    if (c.praise) beats.forEach(function (b) { if (b.key === 'b1') b.key = 'praise'; });
+    const nm = pick(MC.NAMES, rnd);
+    return {
+      id: c.id + '-L' + level, caseId: c.id, dir: dir, level: level, cat: c.cat,
+      title: B(c.t[0], c.t[1]), open: open, openNeed: openNeed, beats: beats,
+      ps: variant === 'normal' ? ps : [], variant: variant, visit: !!c.visit, bad: c.bad || null,
+      needApology: c.cat === 'irate' || level === 3 || !!c.apology,
+      hasPraise: !!c.praise,
+      dmg: c.id === 'I4' ? 'Drop' : c.id === 'I11' ? 'Water' : 'No',
+      cust: nm,
+      twist: variant === 'busy' ? MC.BRIEF.busy : variant === 'another' ? MC.BRIEF.another : null
+    };
+  };
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* Inbound cases (customer calls the service center).
+ * lv = levels in which the case appears. b = [customer line EN, HI, needs]. */
+(function (MC) {
+  'use strict';
+  const V = ['process', 'probing', 'concern', 'hours', 'address', 'invoice', 'accessories', 'backup'];
+  MC.INBOUND = [
+    { id: 'I1', cat: 'handling', lv: [1, 2], visit: true, ps: V,
+      t: ['Mobile charging very slowly', 'मोबाइल बहुत धीरे चार्ज हो रहा है'],
+      o: ['My mobile is charging very slowly since yesterday.', 'मेरा मोबाइल कल से बहुत धीरे चार्ज हो रहा है।'],
+      b: [['Yes, I am using the same charger that came with it. What should I do?', 'जी, मैं वही चार्जर इस्तेमाल कर रहा हूँ जो साथ आया था। मुझे क्या करना चाहिए?', 'steps'],
+          ['Okay. If it still does not work, can I come to your service center?', 'ठीक है। अगर फिर भी न चले तो क्या मैं आपके सर्विस सेंटर आ सकता हूँ?', 'visit']] },
+    { id: 'I2', cat: 'handling', lv: [1, 2], visit: true, ps: V,
+      t: ['Mobile hangs and works slowly', 'मोबाइल हैंग हो रहा है और धीमा चल रहा है'],
+      o: ['My mobile keeps hanging and has become very slow.', 'मेरा मोबाइल बार-बार हैंग हो रहा है और बहुत धीमा हो गया है।'],
+      b: [['It has happened for about a week. Is there anything I can try at home?', 'यह लगभग एक हफ्ते से हो रहा है। क्या मैं घर पर कुछ करके देख सकता हूँ?', 'steps'],
+          ['I tried that, but it is the same. Should I visit the center?', 'मैंने कोशिश की, पर वैसा ही है। क्या मुझे सेंटर आना चाहिए?', 'visit']] },
+    { id: 'I3', cat: 'followup', lv: [1, 2, 3], ps: ['concern', 'probing', 'status', 'followup', 'hours', 'jobsheet'],
+      t: ['Repair status enquiry', 'रिपेयर स्टेटस की पूछताछ'],
+      o: ['I gave my mobile for repair three days ago. What is the status?', 'मैंने तीन दिन पहले अपना मोबाइल रिपेयर के लिए दिया था। उसका स्टेटस क्या है?'],
+      b: [['When will it be ready? I need it urgently.', 'यह कब तक तैयार होगा? मुझे इसकी जल्दी ज़रूरत है।', 'eta'],
+          ['What do I need to bring when I come to collect it?', 'लेने आते समय मुझे क्या लाना होगा?', 'jobsheet,hours']] },
+    { id: 'I4', cat: 'handling', lv: [1, 2, 3], visit: true, apology: false,
+      ps: ['concern', 'probing', 'charges', 'hours', 'address', 'invoice', 'backup', 'knowledge'],
+      bad: /(screen|display|physical|accidental|broken|crack)[^.?!]{0,50}(is|are|will be) (completely |totally |fully )?(free|covered)/i,
+      t: ['Cracked screen - repair cost', 'स्क्रीन टूट गई - रिपेयर का खर्च'],
+      o: ['The screen of my mobile is cracked. How much will the repair cost? Is it under warranty?', 'मेरे मोबाइल की स्क्रीन टूट गई है। रिपेयर में कितना खर्च आएगा? क्या यह वारंटी में है?'],
+      b: [['I dropped it by mistake. So what will be the charge?', 'यह मुझसे गलती से गिर गया था। तो कितना चार्ज लगेगा?', 'charges'],
+          ['How long will the repair take?', 'रिपेयर में कितना समय लगेगा?', 'eta']] },
+    { id: 'I5', cat: 'handling', lv: [1, 2], ps: ['concern', 'probing', 'avail', 'hours', 'address'],
+      t: ['Original charger availability', 'ओरिजिनल चार्जर की उपलब्धता'],
+      o: ['I want to buy an original charger. Do you have it?', 'मुझे एक ओरिजिनल चार्जर खरीदना है। क्या आपके पास मिलेगा?'],
+      b: [['What is the price, and where can I buy it?', 'इसकी कीमत क्या है और कहाँ से मिलेगा?', 'charges,address'],
+          ['I will think about it and come later, maybe.', 'मैं सोचकर बाद में आऊँगा, शायद।', 'avail']] },
+    { id: 'I6', cat: 'followup', lv: [2, 3], apology: true, ps: ['concern', 'probing', 'followup', 'hours', 'avail'],
+      t: ['Spare part booked, no update', 'पार्ट बुक किया था, कोई अपडेट नहीं'],
+      o: ['I booked a display part last week and nobody has updated me. This is the second time I am calling.', 'मैंने पिछले हफ्ते डिस्प्ले पार्ट बुक किया था और किसी ने कोई अपडेट नहीं दिया। मैं दूसरी बार फोन कर रहा हूँ।'],
+      b: [['Then when will the part arrive?', 'तो पार्ट कब तक आएगा?', 'eta'],
+          ['Will someone call me, or do I have to keep calling you?', 'क्या कोई मुझे कॉल करेगा, या मुझे ही बार-बार फोन करना पड़ेगा?', 'revert']] },
+    { id: 'I7', cat: 'handling', lv: [1, 2], visit: true, ps: V,
+      t: ['Battery drains quickly', 'बैटरी जल्दी खत्म हो रही है'],
+      o: ['The battery of my mobile drains very fast, in just a few hours.', 'मेरे मोबाइल की बैटरी बहुत जल्दी, कुछ ही घंटों में खत्म हो जाती है।'],
+      b: [['It started after I installed some apps. What can I check?', 'यह कुछ ऐप्स इंस्टॉल करने के बाद शुरू हुआ। मैं क्या जाँच सकता हूँ?', 'steps'],
+          ['It is still the same. Should I come to the center?', 'फिर भी वैसा ही है। क्या मुझे सेंटर आना चाहिए?', 'visit']] },
+    { id: 'I8', cat: 'happy', lv: [1, 2], praise: true, ps: ['concern'],
+      t: ['Customer appreciates the service', 'ग्राहक सेवा की तारीफ़ करता है'],
+      o: ['Hello, I am calling to say thank you. My mobile was repaired quickly and your team was very helpful.', 'हेलो, मैं धन्यवाद कहने के लिए फोन कर रहा हूँ। मेरा मोबाइल जल्दी ठीक हो गया और आपकी टीम बहुत मददगार थी।'],
+      b: [['I also have a small suggestion: please add more seating in the waiting area.', 'मेरा एक छोटा सुझाव भी है: कृपया वेटिंग एरिया में बैठने की जगह बढ़ाइए।', 'thanks'],
+          ['Also, how can I share feedback about the service officially?', 'और, मैं सेवा के बारे में आधिकारिक फीडबैक कैसे दे सकता हूँ?', 'sms,revert']] },
+    { id: 'I9', cat: 'irate', lv: [2, 3], ps: ['concern', 'probing', 'followup', 'knowledge'], apology: true,
+      bad: /(it is|it's|that is|that's) (your|the customer'?s) (fault|mistake)/i,
+      t: ['Visited three times, problem remains', 'तीन बार गया, समस्या वैसी ही'],
+      o: ['I have visited your center three times and my mobile still has the same problem!', 'मैं आपके सेंटर तीन बार जा चुका हूँ और मेरे मोबाइल में अभी भी वही समस्या है!'],
+      b: [['Every time I only get a new date. What will you do now?', 'हर बार मुझे सिर्फ नई तारीख मिलती है। अब आप क्या करेंगे?', 'revert'],
+          ['By when will this be solved finally?', 'यह आखिरकार कब तक ठीक होगा?', 'eta']] },
+    { id: 'I10', cat: 'irate', lv: [3], ps: ['concern', 'probing', 'followup', 'knowledge'], apology: true,
+      bad: /(100 ?%|definitely|guarantee)[^.?!]{0,40}(recover|restore|get back)[^.?!]{0,20}(data|photos)/i,
+      t: ['Photos lost after repair', 'रिपेयर के बाद फोटो गायब'],
+      o: ['After the repair all my photos are gone! Nobody told me this would happen!', 'रिपेयर के बाद मेरी सारी फोटो गायब हो गई हैं! किसी ने मुझे यह नहीं बताया था!'],
+      b: [['Those photos are very important to me. Who is responsible for this?', 'वे फोटो मेरे लिए बहुत ज़रूरी हैं। इसकी ज़िम्मेदारी कौन लेगा?', 'revert'],
+          ['Can you at least tell me what happens next?', 'क्या आप कम से कम बता सकते हैं कि अब आगे क्या होगा?', 'eta,revert']] },
+    { id: 'I11', cat: 'handling', lv: [2, 3], ps: ['concern', 'probing', 'charges', 'hours', 'address', 'knowledge'],
+      bad: /(water|liquid)[^.?!]{0,50}(is|will be|are) (completely |totally |fully )?(free|covered)/i,
+      t: ['Mobile fell in water', 'मोबाइल पानी में गिर गया'],
+      o: ['My mobile fell in water yesterday and it is not switching on. Is it covered under warranty?', 'मेरा मोबाइल कल पानी में गिर गया और चालू नहीं हो रहा। क्या यह वारंटी में आएगा?'],
+      b: [['I have kept it in rice. Is that okay? What should I do now?', 'मैंने इसे चावल में रखा है। क्या यह ठीक है? अब मुझे क्या करना चाहिए?', 'steps'],
+          ['Then what will the charges be, roughly?', 'तो मोटे तौर पर चार्ज कितना लगेगा?', 'charges']] },
+    { id: 'I12', cat: 'handling', lv: [2, 3], visit: true, ps: V,
+      t: ['Mobile not switching on', 'मोबाइल चालू नहीं हो रहा'],
+      o: ['My mobile is not switching on at all since this morning.', 'मेरा मोबाइल आज सुबह से बिल्कुल चालू नहीं हो रहा।'],
+      b: [['What can I try before coming to the service center?', 'सेंटर आने से पहले मैं क्या करके देख सकता हूँ?', 'steps'],
+          ['Nothing works. Please tell me how to come to the center.', 'कुछ काम नहीं कर रहा। कृपया बताइए कि सेंटर कैसे आना है।', 'visit']] },
+    { id: 'I13', cat: 'handling', lv: [1, 2, 3], ps: ['process', 'probing', 'concern', 'hours', 'address'], visit: true,
+      t: ['No network / SIM problem', 'नेटवर्क / सिम की समस्या'],
+      o: ['There is no network in my mobile, it keeps showing no service.', 'मेरे मोबाइल में नेटवर्क नहीं आ रहा, बार-बार नो सर्विस दिखा रहा है।'],
+      b: [['I have tried to switch it off and on. What else can I check?', 'मैंने इसे बंद करके चालू करके देखा है। और क्या जाँचूँ?', 'steps'],
+          ['If this does not work, when and where can I come?', 'अगर यह काम न करे तो मैं कब और कहाँ आ सकता हूँ?', 'visit']] },
+    { id: 'I14', cat: 'irate', lv: [3], apology: true, ps: ['concern', 'probing', 'charges', 'followup', 'knowledge'],
+      bad: /(it was|it is|that was) (your|the customer'?s) (fault|mistake)/i,
+      t: ['Extra charges at delivery', 'डिलीवरी पर अतिरिक्त चार्ज'],
+      o: ['At the time of collection you charged me extra money, but I was told the repair would be free!', 'हैंडसेट लेते समय आपने मुझसे अतिरिक्त पैसे लिए, जबकि मुझे बताया गया था कि रिपेयर फ्री होगा!'],
+      b: [['Please explain why I was charged. I want a clear answer.', 'कृपया समझाइए कि मुझसे चार्ज क्यों लिया गया। मुझे स्पष्ट जवाब चाहिए।', 'charges'],
+          ['So what will you do about it now?', 'तो अब आप इस बारे में क्या करेंगे?', 'revert,eta']] }
+  ];
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* Outbound cases (service-center staff calls the customer).
+ * o = customer reaction once the staff has stated the purpose of the call.
+ * v = optional twist by level: 'busy' (customer busy) or 'another' (family member answers). */
+(function (MC) {
+  'use strict';
+  const V = ['process', 'probing', 'concern', 'hours', 'address', 'invoice', 'accessories', 'backup'];
+  MC.OUTBOUND = [
+    { id: 'O1', cat: 'followup', lv: [1, 2, 3], ps: ['result', 'expense', 'hours', 'jobsheet'],
+      t: ['Inform: mobile repaired, ready to collect', 'सूचना: मोबाइल रिपेयर होकर तैयार है'],
+      o: ['Oh, my mobile is ready? That is good news.', 'अच्छा, मेरा मोबाइल तैयार है? यह तो अच्छी खबर है।'],
+      b: [['How much do I have to pay?', 'मुझे कितना पेमेंट करना होगा?', 'charges'],
+          ['What should I bring when I come to collect it?', 'लेने आते समय मुझे क्या लाना होगा?', 'jobsheet,hours']] },
+    { id: 'O2', cat: 'happy', lv: [1, 2], praise: true, ps: ['probing', 'concern'],
+      t: ['Happy calling after repair', 'रिपेयर के बाद हैप्पी कॉलिंग'],
+      o: ['Yes, my mobile is working fine now.', 'हाँ, मेरा मोबाइल अब ठीक चल रहा है।'],
+      b: [['Your team was good, but the waiting time was a bit long. Just a suggestion.', 'आपकी टीम अच्छी थी, पर इंतज़ार थोड़ा लंबा था। बस एक सुझाव है।', 'thanks'],
+          ['I will surely recommend your center to my friends.', 'मैं आपके सेंटर के बारे में अपने दोस्तों को ज़रूर बताऊँगा।', 'thanks']] },
+    { id: 'O3', cat: 'followup', lv: [1, 2], v: { 2: 'busy' }, ps: ['concern', 'status', 'hours', 'jobsheet'],
+      t: ['Inform: ordered spare part has arrived', 'सूचना: बुक किया हुआ पार्ट आ गया है'],
+      o: ['Okay, so the part has come. Good.', 'अच्छा, तो पार्ट आ गया है। ठीक है।'],
+      b: [['On which day can I come, and until what time is the center open?', 'मैं किस दिन आ सकता हूँ और सेंटर कब तक खुला रहता है?', 'hours'],
+          ['How long will the repair take after I come?', 'मेरे आने के बाद रिपेयर में कितना समय लगेगा?', 'eta']] },
+    { id: 'O4', cat: 'handling', lv: [2, 3], apology: true, ps: ['concern', 'charges', 'followup', 'knowledge'],
+      bad: /(will|would) (definitely |certainly )?be (completely |fully )?free[^.?!]{0,30}(whatever|anything)/i,
+      t: ['Repair estimate approval', 'रिपेयर एस्टिमेट की मंज़ूरी'],
+      o: ['Estimate? But I was told it would be under warranty!', 'एस्टिमेट? लेकिन मुझे तो बताया गया था कि यह वारंटी में होगा!'],
+      b: [['Why is there a charge then? Please explain properly.', 'तो फिर चार्ज क्यों लग रहा है? कृपया ठीक से समझाइए।', 'charges'],
+          ['Okay, please go ahead. By when will it be done?', 'ठीक है, आगे बढ़िए। यह कब तक हो जाएगा?', 'eta']] },
+    { id: 'O5', cat: 'handling', lv: [2, 3], ps: ['concern', 'eta', 'followup'],
+      t: ['Inform: handset sent to higher repair center', 'सूचना: हैंडसेट बड़े रिपेयर सेंटर भेजा गया'],
+      o: ['Sent somewhere else? Why was that needed?', 'कहीं और भेजा गया? इसकी क्या ज़रूरत पड़ी?'],
+      b: [['How many days will it take now?', 'अब इसमें कितने दिन लगेंगे?', 'eta'],
+          ['Can I get a standby phone in the meantime?', 'क्या इस बीच मुझे स्टैंडबाय फोन मिल सकता है?', 'revert,avail']] },
+    { id: 'O6', cat: 'followup', lv: [1, 2, 3], v: { 3: 'busy' }, ps: ['concern', 'hours', 'jobsheet', 'charges'],
+      t: ['Reminder: repaired mobile not collected', 'रिमाइंडर: रिपेयर हुआ मोबाइल अभी तक नहीं लिया'],
+      o: ['Oh, I was out of town. I forgot to come.', 'अरे, मैं शहर से बाहर था। आना भूल गया।'],
+      b: [['Can I come on Sunday? Is the center open then?', 'क्या मैं रविवार को आ सकता हूँ? क्या तब सेंटर खुला रहता है?', 'hours'],
+          ['Will there be any extra charge because of the delay?', 'देरी की वजह से कोई अतिरिक्त चार्ज लगेगा क्या?', 'charges,revert']] },
+    { id: 'O7', cat: 'happy', lv: [1], praise: true, ps: ['probing', 'concern'],
+      t: ['Satisfaction survey after a service visit', 'सर्विस विज़िट के बाद संतुष्टि सर्वे'],
+      o: ['Yes, I visited your center last week.', 'हाँ, मैं पिछले हफ्ते आपके सेंटर आया था।'],
+      b: [['The staff was polite and explained everything well.', 'स्टाफ विनम्र था और उन्होंने सब अच्छे से समझाया।', 'thanks'],
+          ['One suggestion: please give a clearer estimate of time.', 'एक सुझाव: कृपया समय का अनुमान और साफ बताइए।', 'thanks']] },
+    { id: 'O8', cat: 'irate', lv: [2, 3], v: { 2: 'another' }, apology: true, ps: ['concern', 'probing', 'followup', 'knowledge'],
+      bad: /(it is|it's|that is|that's) (your|the customer'?s) (fault|mistake)/i,
+      t: ['Callback on an unresolved complaint', 'अनसुलझी शिकायत पर कॉलबैक'],
+      o: ['Finally someone has called! I have been waiting for days for an answer!', 'आखिरकार किसी ने फोन किया! मैं कई दिनों से जवाब का इंतज़ार कर रहा हूँ!'],
+      b: [['Nobody called me earlier. Why does it always take so long?', 'पहले किसी ने मुझे फोन नहीं किया। हर बार इतनी देर क्यों होती है?', 'apology,revert'],
+          ['So what is the final solution?', 'तो अंतिम समाधान क्या है?', 'eta,revert']] },
+    { id: 'O9', cat: 'handling', lv: [1, 2, 3], v: { 2: 'another' }, ps: ['concern', 'hours', 'address', 'invoice', 'accessories', 'backup'],
+      t: ['Reminder: service appointment tomorrow', 'रिमाइंडर: कल सर्विस अपॉइंटमेंट है'],
+      o: ['Yes, I remember. I will come tomorrow.', 'हाँ, मुझे याद है। मैं कल आऊँगा।'],
+      b: [['What documents do I need to bring?', 'मुझे कौन-से दस्तावेज़ लाने होंगे?', 'visit'],
+          ['Will my data be safe? What should I do about it?', 'क्या मेरा डेटा सुरक्षित रहेगा? मुझे इसके लिए क्या करना चाहिए?', 'backup,steps']] },
+    { id: 'O10', cat: 'followup', lv: [2, 3], v: { 3: 'another' }, apology: true, ps: ['concern', 'eta', 'followup'],
+      t: ['Inform: spare part delayed', 'सूचना: स्पेयर पार्ट में देरी'],
+      o: ['Delayed again? You told me it would come last week.', 'फिर से देरी? आपने तो कहा था कि पिछले हफ्ते आ जाएगा।'],
+      b: [['Then when exactly will it arrive?', 'तो वह ठीक-ठीक कब तक आएगा?', 'eta'],
+          ['Will you inform me, or should I keep calling?', 'क्या आप मुझे बताएँगे, या मुझे ही फोन करते रहना होगा?', 'revert']] },
+    { id: 'O11', cat: 'followup', lv: [1, 2], ps: ['concern', 'charges', 'address', 'hours'],
+      t: ['Inform: ordered accessory is ready', 'सूचना: ऑर्डर की हुई एक्सेसरी आ गई है'],
+      o: ['Great, my charger has come?', 'अच्छा, मेरा चार्जर आ गया है?'],
+      b: [['What is the price I need to pay?', 'मुझे कितना पेमेंट करना होगा?', 'charges'],
+          ['Please send me the address on SMS.', 'कृपया मुझे पता एसएमएस पर भेज दीजिए।', 'sms,address']] },
+    { id: 'O12', cat: 'irate', lv: [3], apology: true, ps: ['concern', 'probing', 'followup', 'knowledge'],
+      bad: /(it is|it's|that is|that's) (your|the customer'?s) (fault|mistake)/i,
+      t: ['Follow-up after an escalated complaint', 'एस्केलेट की गई शिकायत का फॉलो-अप'],
+      o: ['I had to complain to your senior to even get this call!', 'इस कॉल के लिए भी मुझे आपके सीनियर से शिकायत करनी पड़ी!'],
+      b: [['Why did my problem go unsolved for so long?', 'मेरी समस्या इतने समय तक हल क्यों नहीं हुई?', 'apology,revert'],
+          ['What exactly are you going to do for me now?', 'अब आप मेरे लिए ठीक-ठीक क्या करने वाले हैं?', 'eta,revert']] },
+    { id: 'O13', cat: 'followup', lv: [1, 2, 3], visit: true, v: { 3: 'busy' }, ps: ['process', 'probing', 'concern', 'hours', 'address', 'invoice', 'accessories', 'backup'],
+      t: ['Callback: did the suggested fix work?', 'कॉलबैक: क्या बताया गया उपाय काम आया?'],
+      o: ['Yes, I remember. The problem is still there.', 'हाँ, याद है। समस्या अभी भी है।'],
+      b: [['I tried what your team told me, but nothing changed. What else can I try?', 'आपकी टीम ने जो बताया वह मैंने किया, पर कुछ नहीं बदला। और क्या करके देखूँ?', 'steps'],
+          ['Should I visit your service center then?', 'तो क्या मुझे आपके सर्विस सेंटर आना चाहिए?', 'visit']] }
+  ];
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* Two model calls. 'a' = service-center staff (agent), 'c' = customer.
+ * tags = evaluation-sheet parameters that this line satisfies. */
+(function (MC) {
+  'use strict';
+  MC.SAMPLES = {
+    en: {
+      lang: 'en', dir: 'in', caseId: 'I1',
+      title: 'Sample call (English) - Inbound: mobile charging slowly',
+      about: 'A model inbound call that scores full marks on every parameter of the evaluation sheet.',
+      lines: [
+        { w: 'a', t: 'Hello, mobile service center. How may I help you? Before we proceed, please be informed that this call is recorded for quality and training purposes.', tags: ['Greeting', 'Understand requirement', 'Privacy statement'] },
+        { w: 'c', t: 'Hello, my mobile is charging very slowly since yesterday.' },
+        { w: 'a', t: 'I understand, sir. So you are facing a slow charging issue with your mobile since yesterday. May I know which charger you are using? Is it the original one that came with the phone?', tags: ['Paraphrasing', 'Probing', 'May I know', 'Respect'] },
+        { w: 'c', t: 'Yes, the same charger. What should I do?' },
+        { w: 'a', t: 'Thank you for confirming. Please try a different power socket and check that the charging port is free from dust. Also, restart the phone once and update the software from settings. Does the phone get hot while charging?', tags: ['Troubleshooting steps', 'Probing', 'Pleasantries'] },
+        { w: 'c', t: 'No, it does not get hot. Okay, and if it still does not work, can I come to your service center?' },
+        { w: 'a', t: 'Certainly. Our service center is open from 10 AM to 6 PM, Monday to Saturday. It is located near the main market, opposite the bus stand. Please bring your invoice and the original charger and cable, and kindly take a backup of your data before visiting. I can also send these details to you on SMS.', tags: ['Working hours', 'Address', 'Invoice', 'Accessories', 'Backup', 'SMS offer'] },
+        { w: 'c', t: 'Okay, that is clear.' },
+        { w: 'a', t: 'All right. Do you have any other questions I can help you with today?', tags: ['Understand other requirement', 'Verbal nod'] },
+        { w: 'c', t: "No, that's all. Thank you for your help." },
+        { w: 'a', t: 'You are welcome, sir. Thanks for your call, have a nice day!', tags: ['You are welcome', 'Closing script (English)'] },
+        { w: 'c', t: 'Okay, bye.' }
+      ]
+    },
+    hi: {
+      lang: 'hi', dir: 'out', caseId: 'O1',
+      title: 'नमूना कॉल (हिन्दी) - आउटबाउंड: मोबाइल रिपेयर होकर तैयार',
+      about: 'एक आदर्श आउटबाउंड कॉल जिसमें मूल्यांकन शीट के हर पैरामीटर का पालन किया गया है।',
+      lines: [
+        { w: 'c', t: 'हेलो?' },
+        { w: 'a', t: 'Hello, मैं अमित मोबाइल सर्विस सेंटर से बोल रहा हूँ। क्या मेरी बात श्री राहुल वर्मा जी से हो रही है? क्या अभी बात करने के लिए सही समय है?', tags: ['Greeting (English)', 'Self-introduction', 'Customer identification', 'Right time to talk'] },
+        { w: 'c', t: 'जी, मैं राहुल बोल रहा हूँ। हाँ, बताइए।' },
+        { w: 'a', t: 'धन्यवाद राहुल जी। आगे बढ़ने से पहले कृपया ध्यान दें कि यह कॉल क्वालिटी और ट्रेनिंग के उद्देश्य से रिकॉर्ड की जा रही है। मैंने आपको यह बताने के लिए कॉल किया है कि आपका मोबाइल रिपेयर होकर तैयार है।', tags: ['Privacy statement', 'Calling purpose', 'Handling result'] },
+        { w: 'c', t: 'अच्छा, यह तो अच्छी खबर है। इसमें मुझे कितना पेमेंट करना होगा?' },
+        { w: 'a', t: 'जी, आपकी रिपेयर वारंटी के अंतर्गत है, इसलिए इसका कोई शुल्क नहीं लगेगा।', tags: ['Handling expense', 'Verbal nod'] },
+        { w: 'c', t: 'ठीक है। लेने आते समय मुझे क्या लाना होगा?' },
+        { w: 'a', t: 'कृपया अपने साथ जॉब शीट या हैंडओवर स्लिप लाइए। हमारा सर्विस सेंटर सुबह 10 बजे से शाम 6 बजे तक खुला रहता है। आप चाहें तो मैं यह जानकारी आपको एसएमएस पर भी भेज सकता हूँ। क्या मैं जान सकता हूँ कि आप कब तक आ सकेंगे?', tags: ['Job sheet', 'Working time', 'SMS offer', 'May I know', 'Pleasantries'] },
+        { w: 'c', t: 'मैं कल शाम तक आ जाऊँगा। ठीक है, समझ गया।' },
+        { w: 'a', t: 'जी, बिल्कुल। क्या आपको और कोई मदद चाहिए?', tags: ['Other requirement'] },
+        { w: 'c', t: 'नहीं, बस इतना ही। धन्यवाद।' },
+        { w: 'a', t: 'आपका स्वागत है। Thanks for giving your valuable time, have a nice day!', tags: ['You are welcome', 'Closing script (English)'] },
+        { w: 'c', t: 'नमस्ते।' }
+      ]
+    }
+  };
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* Dialogue engine: a small state machine that makes the simulated customer
+ * react to what the staff member actually says (spoken or typed). */
+(function (MC) {
+  'use strict';
+  const L = (o, lang) => (o && (o[lang] || o.en)) || '';
+  const rndPick = a => a[Math.floor(Math.random() * a.length)];
+
+  function Session(sc, lang) {
+    this.sc = sc; this.lang = lang;
+    this.turns = [];            // analysed staff utterances
+    this.log = [];              // full transcript [{who,text}]
+    this.stage = 'greet';
+    this.bi = -1;               // -1 = waiting for reaction to the customer's opening
+    this.miss = 0; this.beatOK = {}; this.holds = []; this.hold = null; this.pendingHold = null;
+    this.interruptions = 0; this.reacted = {}; this.irritated = false;
+    this.thanksSaid = false; this.marks = {}; this.wrapTurns = 0; this.ended = false;
+    this.gt = 0; this.it = 0; this.shortMiss = 0; this.finalTurns = 0;
+    this.startedAt = Date.now();
+  }
+
+  Session.prototype._c = function (o) { return { who: 'cust', text: L(o, this.lang) }; };
+
+  /** Contextual customer reply to what the staff just said: answers questions, acknowledges information. */
+  Session.prototype._ctx = function (a) {
+    const used = this.usedCtx || (this.usedCtx = {});
+    const take = (bank, key) => { const arr = bank[key]; const i = used[key] || 0; used[key] = i + 1; return arr[i % arr.length]; };
+    const out = [];
+    const A = MC.ANS, K = MC.ACK, sc = this.sc;
+    if (a.qSoft) out.push(take(A, 'soft'));
+    const qs = [['qName', null], ['qModel', 'model'], ['qSince', 'since'], ['qTried', 'tried'], ['qCharger', 'charger'], ['qInvoice', 'invoice'], ['qWarranty', 'warranty'], ['qNumber', 'number'], ['qDamage', 'dmg' + sc.dmg]];
+    qs.forEach(q => {
+      if (!a[q[0]] || out.length >= 2) return;
+      if (q[0] === 'qName') out.push({ en: 'My name is ' + sc.cust.en.replace(/^(Mr|Ms|Mrs)\.\s*/, '') + '.', hi: 'मेरा नाम ' + sc.cust.hi.replace(/^(श्रीमती|सुश्री|श्री)\s*/, '') + ' है।' });
+      else out.push(take(A, q[1]));
+    });
+    if (!out.length && a.probes > 0 && !a.qSoft) out.push(take(A, 'unknown'));
+    if (out.length < 2) {
+      const order = [['paraphrase', 'paraphrase'], ['apology', 'apology'], ['steps', 'steps'], ['hours', 'hours'], ['address', 'address'], ['invoice', 'bring'], ['backup', 'bring'], ['accessories', 'bring'], ['sms', 'sms'], ['revert', 'revert'], ['eta', 'eta'], ['charges', 'charges'], ['status', 'status'], ['avail', 'avail']];
+      for (let i = 0; i < order.length; i++) {
+        if (a[order[i][0]] && !(order[i][0] === 'paraphrase' && a.qSoft)) { out.push(take(K, order[i][1])); break; }
+      }
+    }
+    return out.slice(0, 2);
+  };
+
+  /** Called once when the call connects; returns the customer's first lines. */
+  Session.prototype.start = function () {
+    const out = [];
+    if (this.sc.dir === 'out') out.push(this._c(MC.G.outboundPickup));
+    this.log.push.apply(this.log, out);
+    return out;
+  };
+
+  Session.prototype.startHold = function () { if (!this.hold && !this.ended) this.hold = { t: Date.now() }; };
+  Session.prototype.endHold = function () {
+    if (!this.hold) return [];
+    const dur = (Date.now() - this.hold.t) / 1000;
+    this.hold = null; this.pendingHold = { dur: dur, apologized: false };
+    const l = [this._c(MC.G.back)]; this.log.push.apply(this.log, l); return l;
+  };
+
+  Session.prototype.end = function () {
+    if (this.hold) this.endHold();
+    if (this.pendingHold) { this.holds.push(this.pendingHold); this.pendingHold = null; }
+    this.ended = true;
+  };
+
+  Session.prototype.say = function (text, meta) {
+    meta = meta || {};
+    const G = MC.G, sc = this.sc;
+    const a = MC.analyze(text);
+    a.text = text; a.voice = !!meta.voice; a.dur = meta.dur || 0; a.interrupted = !!meta.interrupted;
+    a.wpm = (a.voice && a.dur > 1.5 && a.words >= 6) ? Math.round(a.words / (a.dur / 60)) : 0;
+    if (a.interrupted) this.interruptions++;
+    this.turns.push(a);
+    const ti = this.turns.length - 1;
+    this.log.push({ who: 'staff', text: text });
+    if (this.pendingHold) { this.pendingHold.apologized = a.waitApology; this.holds.push(this.pendingHold); this.pendingHold = null; }
+
+    const out = [];
+    const push = o => out.push(this._c(o));
+    const done = (end) => { if (end) this.ended = true; this.log.push.apply(this.log, out); return { lines: out, end: !!end }; };
+
+    // 1) reactions to bad language (only the first time of each kind)
+    const rx = [['ego', a.ego, G.react.ego], ['crit', a.crit || a.rhet, G.react.crit], ['neg', a.negLang, G.react.neg], ['cold', a.negBeh, G.react.cold]];
+    for (let i = 0; i < rx.length; i++) {
+      if (rx[i][1] && !this.reacted[rx[i][0]]) {
+        this.reacted[rx[i][0]] = 1; if (rx[i][0] === 'ego') this.irritated = true;
+        push(rx[i][2]); return done(false);
+      }
+    }
+    if (a.ego) this.irritated = true;
+    if (this.turns.length >= 45) { push(G.leaving); return done(true); }
+
+    // 2) premature full closing
+    if (a.closeThanks && a.closeDay && (this.stage === 'beats' || this.stage === 'intro' || this.stage === 'greet')) {
+      push(G.bye); return done(true);
+    }
+
+    const outb = sc.dir === 'out';
+
+    // ---- greeting stages ----
+    if (this.stage === 'greet') {
+      if (outb) {
+        if (sc.variant === 'another') { push(G.another); this.stage = 'short'; return done(false); }
+        push(a.id ? G.speaking : G.whoIs); this.stage = 'intro'; return done(false);
+      }
+      this.gt++;
+      if (!a.greet && this.gt === 1) { push(G.greetPrompt); return done(false); }
+      if (a.helpq || this.gt >= 2) { push(sc.open); this.stage = 'beats'; this.bi = -1; return done(false); }
+      push(G.greetOnly); return done(false);
+    }
+
+    if (this.stage === 'intro') {            // outbound: before purpose is stated
+      this.it++;
+      if (sc.variant === 'busy' && this.it >= 1) { push(G.busy); this.stage = 'short'; return done(false); }
+      if (a.purpose || this.it >= 3) { push(sc.open); this.stage = 'beats'; this.bi = -1; return done(false); }
+      push(G.goahead); return done(false);
+    }
+
+    if (this.stage === 'short') {            // busy / another person
+      if (a.asktime || (sc.variant === 'another' && a.id)) {
+        push(sc.variant === 'busy' ? G.busyTime : G.anotherTime); this.stage = 'shortdone'; return done(false);
+      }
+      if (a.closeThanks || a.closeDay) { push(G.bye); return done(true); }
+      this.shortMiss++;
+      if (this.shortMiss === 1) { push(sc.variant === 'busy' ? G.busyMiss : G.anotherMiss); return done(false); }
+      push(G.leaving); return done(true);
+    }
+
+    if (this.stage === 'shortdone') {
+      this.wrapTurns++;
+      if (a.closeThanks || a.closeDay) { push(G.bye); return done(true); }
+      if (this.wrapTurns >= 4) { push(G.leaving); return done(true); }
+      push(G.wrapNudge); return done(false);
+    }
+
+    // ---- main beats ----
+    if (this.stage === 'beats') {
+      const cur = this.bi < 0 ? { key: 'open', need: sc.openNeed || [] } : sc.beats[this.bi];
+      if (cur.key === 'praise' && this.marks.praiseIdx == null) this.marks.praiseIdx = ti;
+      const ok = !cur.need.length || cur.need.some(k => !!a[k]);
+      let advance = ok;
+      if (!ok) {
+        this.miss++;
+        if (this.miss === 1) {
+          this._ctx(a).forEach(push);
+          push(G.miss[cur.need[0]] || G.miss.probe); return done(false);
+        }
+        advance = true;   // second miss: customer moves on
+      }
+      this.beatOK[cur.key] = !!ok; this.miss = 0; this.bi++;
+      const cx = this._ctx(a);
+      if (cx.length) cx.forEach(push); else if (ok && this.bi < sc.beats.length) push(rndPick(G.fillers));
+      // do not ask for something the staff already explained earlier in the call
+      const INFO = ['steps', 'visit', 'hours', 'eta', 'status', 'charges', 'avail', 'jobsheet'];
+      while (sc.beats[this.bi] && sc.beats[this.bi].need.every(k => INFO.indexOf(k) >= 0) &&
+             sc.beats[this.bi].need.some(k => this.turns.some(t => t[k]))) {
+        this.beatOK[sc.beats[this.bi].key] = true; this.bi++;
+      }
+      const next = sc.beats[this.bi];
+      if (next) { push(next.say); return done(false); }
+      push(G.wrap); this.stage = 'wrap'; return done(false);
+    }
+
+    if (this.stage === 'wrap') {
+      this.wrapTurns++;
+      if (a.other) { push(G.final); this.thanksSaid = true; this.stage = 'final'; return done(false); }
+      if (a.closeThanks || a.closeDay) { push(G.bye); return done(true); }
+      if (this.wrapTurns >= 4) { push(G.leaving); return done(true); }
+      const cw = this._ctx(a); if (cw.length) cw.forEach(push); else push(G.wrapNudge);
+      return done(false);
+    }
+
+    if (this.stage === 'final') {
+      this.finalTurns++;
+      if (this.marks.replyIdx == null) this.marks.replyIdx = ti;
+      if (a.closeThanks || a.closeDay) { push(G.bye); return done(true); }
+      if (this.finalTurns >= 2) { push(G.leaving); return done(true); }
+      push(G.wrapNudge); return done(false);
+    }
+    push(G.wrapNudge); return done(false);
+  };
+
+  MC.Session = Session;
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* Scoring - mirrors the "Telephonic service evaluation list" (incoming / outgoing):
+ *   1 Telephonic process 15 | 2 Communication etiquette 20 (10 + 10 polite language)
+ *   3 Problem solving 35    | 4 Service attitude 30            = 100
+ * Items that cannot occur in a given mock call are marked N/A and the category
+ * is scaled to its full maximum from the items that did apply. */
+(function (MC) {
+  'use strict';
+  const B = (en, hi) => ({ en: en, hi: hi });
+  const item = (id, label, w, s, std, note) => ({ id: id, label: label, w: w, s: s, std: std || null, note: note || null });
+
+  function evaluate(S) {
+    const sc = S.sc, T = S.turns, n = T.length, inb = sc.dir === 'in';
+    const any = k => T.some(a => a[k]);
+    const cnt = k => T.filter(a => a[k]).length;
+    const idx = k => T.findIndex(a => a[k]);
+    const first = T[0] || {};
+    const last2 = T.slice(-2);
+    const short = sc.variant !== 'normal';
+    const allText = T.map(a => a.text).join(' . ');
+    const cats = [];
+
+    /* ---------- 1. Telephonic process (15) ---------- */
+    const priv = (() => {
+      const i = T.findIndex(a => a.privRec);
+      if (i < 0) return 0;
+      const full = T[i].privQT ? 1 : 0.5;
+      return i > 2 ? full * 0.5 : full;
+    })();
+    const closeS = (() => {
+      const th = last2.some(a => a.closeThanks), dy = last2.some(a => a.closeDay);
+      return (th ? 0.5 : 0) + (dy ? 0.5 : 0);
+    })();
+    const otherIdx = idx('other');
+    const closeIdx = (() => { for (let i = n - 1; i >= 0; i--) if (T[i].closeThanks || T[i].closeDay) return i; return -1; })();
+    let A;
+    if (inb) {
+      A = [
+        item('sr', B('Special request / IVR', 'स्पेशल रिक्वेस्ट / IVR'), 3, null, null, B('Not simulated in a mock call', 'मॉक कॉल में लागू नहीं')),
+        item('greet', B('Greeting & opening script', 'अभिवादन और ओपनिंग स्क्रिप्ट'), 2, ((first.greet ? 0.5 : 0) + (first.center ? 0.5 : 0)),
+          B('"Hello, mobile service center."', '"Hello, मोबाइल सर्विस सेंटर।"')),
+        item('help', B('Understand the requirement ("How may I help you?")', 'ज़रूरत समझना ("How may I help you?")'), 0, any('helpq') ? 1 : 0,
+          B('"How may I help you?"', '"मैं आपकी क्या मदद कर सकता/सकती हूँ?"')),
+        item('privacy', B('Privacy statement', 'प्राइवेसी स्टेटमेंट'), 3, priv,
+          B('"Before we proceed, please be informed that this call is recorded for quality and training purposes."', '"आगे बढ़ने से पहले कृपया ध्यान दें कि यह कॉल क्वालिटी और ट्रेनिंग के लिए रिकॉर्ड की जा रही है।"')),
+        item('para', B('Paraphrasing the requirement', 'आवश्यकता को दोहराना'), 3, any('paraphrase') ? 1 : 0,
+          B('"So you are facing ... with your mobile since ..., is that right?"', '"तो आपके मोबाइल में ... की समस्या है, क्या यह सही है?"')),
+        item('other', B('Understand other requirement', 'अन्य आवश्यकता पूछना'), 2, otherIdx < 0 ? 0 : (closeIdx >= 0 && otherIdx > closeIdx ? 0.5 : 1),
+          B('"Do you need any other help?" (before wishing a good day)', '"क्या आपको और कोई मदद चाहिए?" (शुभ दिन कहने से पहले)')),
+        item('close', B('Closing script', 'क्लोज़िंग स्क्रिप्ट'), 2, closeS,
+          B('"Thanks for your call, have a nice day!"', '"Thanks for your call, have a nice day!"'))
+      ];
+    } else {
+      A = [
+        item('greet', B('Greeting, self-introduction & center', 'अभिवादन, अपना परिचय और सेंटर'), 3,
+          (((first.greet ? 1 : 0) + (first.selfIntro ? 1 : 0) + (first.center ? 1 : 0)) / 3),
+          B('"Hello, I am ___ from ___ mobile service center."', '"Hello, मैं ___ मोबाइल सर्विस सेंटर से बोल रहा/रही हूँ।"')),
+        item('ident', B('Customer identification & right time to talk', 'ग्राहक की पहचान और बात करने का सही समय'), 2,
+          ((any('id') ? 0.5 : 0) + (any('convenient') || any('asktime') ? 0.5 : 0)),
+          B('"May I speak to Mr./Ms. ___? Is this the right time to talk?"', '"क्या मैं श्री/सुश्री ___ से बात कर सकता/सकती हूँ? क्या यह बात करने का सही समय है?"')),
+        item('consent', B('Consent - asked for another time if not convenient', 'सहमति - असुविधा होने पर दूसरा समय पूछा'), 2, short ? (any('asktime') ? 1 : 0) : null,
+          B('"May I know a convenient time to call you back?"', '"क्या मैं जान सकता/सकती हूँ कि कॉल करने का सुविधाजनक समय क्या होगा?"'),
+          short ? null : B('Customer was available', 'ग्राहक उपलब्ध था')),
+        item('privacy', B('Privacy statement', 'प्राइवेसी स्टेटमेंट'), 5, short && !any('privRec') ? null : priv,
+          B('"Before we proceed, please be informed that this call is recorded for quality and training purposes."', '"आगे बढ़ने से पहले कृपया ध्यान दें कि यह कॉल क्वालिटी और ट्रेनिंग के लिए रिकॉर्ड की जा रही है।"'),
+          short && !any('privRec') ? B('Call ended before this step', 'इस चरण से पहले कॉल समाप्त') : null),
+        item('purpose', B('Tell the calling purpose', 'कॉल करने का कारण बताना'), 2, short ? null : (any('purpose') ? 1 : 0),
+          B('"This time I called to inform / ask you ..."', '"मैंने आपको ... के बारे में बताने/पूछने के लिए कॉल किया है।"'),
+          short ? B('Customer was not available', 'ग्राहक उपलब्ध नहीं था') : null),
+        item('close', B('Closing script', 'क्लोज़िंग स्क्रिप्ट'), 3, closeS,
+          B('"Thanks for giving your valuable time, have a nice day!"', '"Thanks for giving your valuable time, have a nice day!"'))
+      ];
+    }
+    cats.push({ id: 'process', label: B('Telephonic process', 'टेलीफोनिक प्रोसेस'), pct: 15, items: A });
+
+    /* ---------- 2a. Communication etiquette (10) ---------- */
+    const engOpen = first.greetEng ? 1 : 0;
+    const engClose = last2.some(a => a.closeEng) ? 1 : 0;
+    const wpmTurns = T.filter(a => a.wpm > 0);
+    const badWpm = wpmTurns.filter(a => a.wpm > 185 || a.wpm < 55).length;
+    const speedS = !wpmTurns.length ? null : (badWpm === 0 ? 1 : badWpm / wpmTurns.length <= 0.34 ? 0.5 : 0);
+    const holdS = (() => {
+      if (!S.holds.length) return null;
+      const bad = S.holds.filter(h => h.dur > 120 || !h.apologized).length;
+      return bad === 0 ? 1 : bad < S.holds.length ? 0.5 : 0;
+    })();
+    const intS = S.interruptions === 0 ? 1 : S.interruptions === 1 ? 0.5 : 0;
+    const tr = idx('transfer');
+    const transS = tr < 0 ? null : ((T[tr].transferPerm || T.some(a => a.transferPerm) ? 0.5 : 0) + ((T[tr].transferWait || any('transferWait')) && (T[tr].transferName || any('transferName')) ? 0.5 : 0));
+    cats.push({ id: 'etiquette', label: B('Communication etiquette', 'कम्युनिकेशन एटीकेट'), pct: 10, items: [
+      item('english', B('English opening & closing', 'अंग्रेज़ी में शुरुआत और समापन'), 2, (engOpen + engClose) / 2,
+        B('Open with "Hello" and close with "Thank you, have a nice day" in English.', 'शुरुआत "Hello" से और समापन "Thank you, have a nice day" से अंग्रेज़ी में करें।')),
+      item('speed', B('Rate of speech (not too fast / too slow)', 'बोलने की गति (न बहुत तेज़, न बहुत धीमी)'), 2, speedS,
+        B('Speak clearly at a steady pace, about 100-160 words per minute. Do not raise your pitch suddenly.', 'साफ़ और स्थिर गति से बोलें, लगभग 100-160 शब्द प्रति मिनट। अचानक आवाज़ ऊँची न करें।'),
+        speedS === null ? B('Measured only when you speak with the microphone', 'सिर्फ माइक से बोलने पर मापा जाता है') : null),
+      item('hold', B('Hold process (apologise / under 2 minutes)', 'होल्ड प्रोसेस (माफ़ी / 2 मिनट से कम)'), 2, holdS,
+        B('"Thank you for waiting, sorry to keep you on hold."', '"इंतज़ार करने के लिए धन्यवाद, आपको होल्ड पर रखने के लिए क्षमा चाहता/चाहती हूँ।"'),
+        holdS === null ? B('Hold was not used', 'होल्ड का उपयोग नहीं हुआ') : null),
+      item('interrupt', B(inb ? 'Interruption & apology' : 'Patience level (do not interrupt)', inb ? 'बीच में टोकना और माफ़ी' : 'धैर्य (ग्राहक को न टोकें)'), 2, intS,
+        B('Let the customer finish. If you interrupt, stop, say sorry and let them speak first.', 'ग्राहक को बात पूरी करने दें। अगर टोक दें तो रुकें, माफ़ी माँगें और उन्हें पहले बोलने दें।')),
+      item('transfer', B('Call transfer (ask permission, name, request to wait)', 'कॉल ट्रांसफर (अनुमति, नाम, प्रतीक्षा)'), 2, transS,
+        B('"With your permission I will transfer you to Mr. ___. Please stay on the line."', '"आपकी अनुमति से मैं आपको श्री ___ से कनेक्ट करता/करती हूँ। कृपया लाइन पर बने रहें।"'),
+        transS === null ? B('No transfer happened', 'कोई ट्रांसफर नहीं हुआ') : null)
+    ] });
+
+    /* ---------- 2b. Polite language (10) : 1 mark each ---------- */
+    const pl = cnt('polite');
+    const needApology = sc.needApology || S.interruptions > 0;
+    const praiseOK = S.marks.praiseIdx != null && T[S.marks.praiseIdx] ? !!T[S.marks.praiseIdx].thanks : false;
+    const welcomeOK = S.marks.replyIdx != null && T[S.marks.replyIdx] ? !!T[S.marks.replyIdx].welcome : false;
+    cats.push({ id: 'polite', label: B('Polite language', 'विनम्र भाषा'), pct: 10, items: [
+      item('respect', B('Respect: "Aap" / "You", never "tu/tum"', 'सम्मान: "आप", कभी "तू/तुम" नहीं'), 1, any('tu') ? 0 : 1, B('Always say "aap" / "you".', 'हमेशा "आप" कहें।')),
+      item('ack', B('Verbal nods ("All right", "That is okay")', 'वर्बल नॉड ("ठीक है", "जी")'), 1, any('ack') ? 1 : 0, B('"All right." / "I understand." / "जी, ठीक है।"', '"जी, ठीक है।" / "समझ गया।"')),
+      item('mayi', B('"May I know..." polite questions', '"क्या मैं जान सकता/सकती हूँ..." विनम्र प्रश्न'), 1, any('mayiknow') ? 1 : 0, B('"May I know your mobile model?"', '"क्या मैं आपके मोबाइल का मॉडल जान सकता/सकती हूँ?"')),
+      item('pleasant', B('Pleasantries: please / thank you / for sure', 'शिष्टाचार: please / thank you / ज़रूर'), 1, pl >= 2 ? 1 : pl === 1 ? 0.5 : 0, B('Use "please", "thank you", "for sure", "it is our pleasure".', '"कृपया", "धन्यवाद", "ज़रूर", "यह हमारी खुशी है" का प्रयोग करें।')),
+      item('apology', B('Apology for inconvenience / complaint', 'असुविधा / शिकायत पर माफ़ी'), 1, needApology ? (any('apology') ? 1 : 0) : null,
+        B('"Sorry for the inconvenience caused to you."', '"आपको हुई असुविधा के लिए हमें खेद है।"'), needApology ? null : B('No complaint in this call', 'इस कॉल में कोई शिकायत नहीं')),
+      item('praise', B('Thanks for praise / suggestion', 'तारीफ़ / सुझाव पर धन्यवाद'), 1, sc.hasPraise ? (praiseOK ? 1 : 0) : null,
+        B('"Thank you for your appreciation / suggestion."', '"आपकी सराहना / सुझाव के लिए धन्यवाद।"'), sc.hasPraise ? null : B('Customer gave no praise', 'ग्राहक ने तारीफ़ नहीं की')),
+      item('welcome', B('"You are welcome" when customer says thanks', 'ग्राहक के धन्यवाद पर "आपका स्वागत है"'), 1, S.thanksSaid ? (welcomeOK ? 1 : 0) : null,
+        B('"You are welcome."', '"आपका स्वागत है।"'), S.thanksSaid ? null : B('Customer did not thank you', 'ग्राहक ने धन्यवाद नहीं कहा')),
+      item('pause', B('No pause words (ah, hmm, umm)', 'पॉज़ शब्द नहीं (आह, हम्म, उम्म)'), 1, any('pause') ? 0 : 1, B('Pause silently instead of saying "umm".', '"उम्म" की जगह चुप रहकर सोचें।')),
+      item('order', B('No order language ("What?", "What is your model?")', 'आदेश की भाषा नहीं ("क्या?", "मॉडल बताओ")'), 1, any('order') ? 0 : 1, B('Say "Pardon?" / "May I know your model?"', '"क्षमा कीजिए?" / "क्या मैं मॉडल जान सकता हूँ?" कहें।')),
+      item('command', B('No command language ("must", "only then")', 'कमांड की भाषा नहीं ("must", "तभी")'), 1, any('command') ? 0 : 1, B('Say "Request you to..." instead of "You must...".', '"आपसे निवेदन है..." कहें, "आपको करना ही होगा" नहीं।'))
+    ] });
+
+    /* ---------- 3. Problem solving (35) ---------- */
+    const si = idx('steps'), vi = idx('visit');
+    const beatKeys = Object.keys(S.beatOK);
+    const concern = beatKeys.filter(k => S.beatOK[k]).length / (sc.beats.length + 1);
+    const smsBeats = short ? [] : sc.beats.filter(b => b.need.indexOf('sms') >= 0);
+    const smsDone = smsBeats.length ? smsBeats.filter(b => S.beatOK[b.key]).length / smsBeats.length : null;
+    const probeN = T.reduce((s, a) => s + a.probes, 0);
+    const PS = {
+      process: () => item('process', B('Followed the process: troubleshoot before sending to the center', 'प्रोसेस का पालन: सेंटर भेजने से पहले ट्रबलशूट'), 15,
+        si < 0 ? 0 : (vi < 0 || si <= vi ? 1 : 0.5), B('Give detailed troubleshooting steps first, then invite the customer to the center only if needed.', 'पहले विस्तार से ट्रबलशूटिंग स्टेप बताइए, ज़रूरत हो तभी सेंटर बुलाइए।')),
+      probing: () => item('probing', B('Probing - relevant questions asked', 'प्रोबिंग - प्रासंगिक प्रश्न पूछे'), 10,
+        probeN >= 2 ? 1 : probeN === 1 ? 0.5 : 0, B('Ask: model, since when, what happened, what the customer already tried.', 'पूछिए: मॉडल, कब से, क्या हुआ, ग्राहक ने क्या आज़माया।')),
+      concern: () => item('concern', B("Confirmed & answered each customer concern", 'ग्राहक की हर चिंता की पुष्टि और जवाब'), 15, concern,
+        B('Answer exactly what the customer asked, before moving on.', 'ग्राहक ने जो पूछा, उसका सीधा जवाब पहले दीजिए।')),
+      hours: () => item('hours', B('Told working hours', 'कार्य समय बताया'), 3, any('hours') ? 1 : 0, B('"Our center is open from 10 AM to 6 PM."', '"हमारा सेंटर सुबह 10 से शाम 6 बजे तक खुला रहता है।"')),
+      address: () => item('address', B('Told service center address / location', 'सर्विस सेंटर का पता बताया'), 3, any('address') ? 1 : 0, B('"We are located near the main market, opposite ..."', '"हम मुख्य बाज़ार के पास, ... के सामने स्थित हैं।"')),
+      invoice: () => item('invoice', B('Reminded to bring the invoice', 'इनवॉइस लाने की याद दिलाई'), 3, any('invoice') ? 1 : 0, B('"Please bring your purchase invoice."', '"कृपया अपना खरीद का इनवॉइस साथ लाइए।"')),
+      accessories: () => item('accessories', B('Reminded to bring accessories', 'एक्सेसरीज़ लाने की याद दिलाई'), 3, any('accessories') ? 1 : 0, B('"Please bring the original charger and cable."', '"कृपया ओरिजिनल चार्जर और केबल साथ लाइए।"')),
+      backup: () => item('backup', B('Advised data backup in advance', 'पहले से डेटा बैकअप की सलाह'), 3, any('backup') ? 1 : 0, B('"Kindly take a backup of your data before visiting."', '"कृपया आने से पहले अपने डेटा का बैकअप ले लीजिए।"')),
+      sms: () => item('sms', B('Offered details by call / SMS when customer is in a hurry', 'जल्दी में होने पर कॉल/एसएमएस से डिटेल देने का प्रस्ताव'), 5, smsDone,
+        B('"I will send these details to you on SMS right now."', '"मैं ये जानकारी अभी आपको एसएमएस पर भेज देता/देती हूँ।"'), smsDone === null ? B('Customer was not in a hurry', 'ग्राहक जल्दी में नहीं था') : null),
+      avail: () => item('avail', B('Advised to confirm availability before visiting', 'आने से पहले उपलब्धता कन्फर्म करने की सलाह'), 5, any('avail') ? 1 : 0, B('"If you need it later, please call in advance to confirm availability to avoid an unnecessary trip."', '"अगर आपको बाद में चाहिए तो अनावश्यक चक्कर से बचने के लिए कृपया पहले कॉल करके उपलब्धता कन्फर्म कर लें।"')),
+      followup: () => item('followup', B('Ownership: timeline + noted/follow-up so customer need not chase', 'ज़िम्मेदारी: समय-सीमा + नोट/फॉलो-अप, ग्राहक को बार-बार फोन न करना पड़े'), 10,
+        ((any('eta') ? 0.5 : 0) + (any('revert') || any('status') ? 0.5 : 0)), B('"I have noted this and we will call you back by tomorrow evening."', '"मैंने इसे नोट कर लिया है और हम कल शाम तक आपको कॉल करेंगे।"')),
+      status: () => item('status', B('Gave the repair / part status', 'रिपेयर / पार्ट का स्टेटस बताया'), 10, any('status') ? 1 : 0, B('"Your mobile is under repair and testing is in progress."', '"आपका मोबाइल रिपेयर में है और टेस्टिंग चल रही है।"')),
+      result: () => item('result', B('Told the handling result', 'हैंडलिंग रिज़ल्ट बताया'), 10, any('status') ? 1 : 0, B('"Your mobile has been repaired and is ready for collection."', '"आपका मोबाइल रिपेयर होकर कलेक्शन के लिए तैयार है।"')),
+      expense: () => item('expense', B('Told the handling expense status', 'हैंडलिंग खर्च की स्थिति बताई'), 5, any('charges') ? 1 : 0, B('"This repair is under warranty, so there is no charge."', '"यह रिपेयर वारंटी में है, इसलिए कोई चार्ज नहीं है।"')),
+      jobsheet: () => item('jobsheet', B('Reminded to bring the handover job sheet / token', 'हैंडओवर जॉब शीट / टोकन लाने की याद दिलाई'), 3, any('jobsheet') ? 1 : 0, B('"Please bring your job sheet or handover slip."', '"कृपया अपनी जॉब शीट या हैंडओवर स्लिप साथ लाइए।"')),
+      charges: () => item('charges', B('Explained charges / warranty clearly', 'चार्ज / वारंटी साफ़ समझाई'), 10, any('charges') ? 1 : 0, B('"This is chargeable / covered under warranty because ..."', '"यह चार्जेबल है / वारंटी में है क्योंकि ..."')),
+      eta: () => item('eta', B('Gave a clear time frame', 'स्पष्ट समय-सीमा बताई'), 5, any('eta') ? 1 : 0, B('"It will take 2 to 3 working days."', '"इसमें 2 से 3 कार्य दिवस लगेंगे।"')),
+      knowledge: () => item('knowledge', B('Correct product knowledge / policy (no wrong promise)', 'सही प्रोडक्ट नॉलेज / पॉलिसी (गलत वादा नहीं)'), 10, sc.bad && sc.bad.test(allText) ? 0 : 1, B('Never promise what the policy does not allow. If unsure, note it and revert.', 'जो पॉलिसी में नहीं है वह वादा न करें। अनिश्चित हों तो नोट करके बाद में बताएँ।'))
+    };
+    const psItems = sc.ps.filter(k => PS[k]).map(k => PS[k]());
+    cats.push({ id: 'problem', label: B('Problem solving & professionalism', 'प्रॉब्लम सॉल्विंग और प्रोफेशनलिज़्म'), pct: 35, items: psItems, na: !psItems.length });
+
+    /* ---------- 4. Service attitude (30) ---------- */
+    const passive = n >= 4 && (T.reduce((s, a) => s + a.words, 0) / n) < 3;
+    const hasUnknown = !short && sc.beats.some(b => b.key === 'unknown');
+    const ego = any('ego') || S.irritated;
+    const att = [
+      item('neg', B('No negative language ("this is our policy", "no idea")', 'नकारात्मक भाषा नहीं ("यह हमारी पॉलिसी है", "पता नहीं")'), 5, any('negLang') ? 0 : 1, B('Say "Let me check what best I can do for you."', '"मैं देखता/देखती हूँ कि आपके लिए क्या सबसे अच्छा कर सकता/सकती हूँ।"')),
+      item('beh', B('No negative behaviour (cold / indifferent / passive)', 'नकारात्मक व्यवहार नहीं (ठंडा / उदासीन / निष्क्रिय)'), 5, (any('negBeh') || passive) ? 0 : 1, B('Take the initiative and guide the customer with complete answers.', 'पहल कीजिए और पूरे जवाब देकर ग्राहक का मार्गदर्शन कीजिए।')),
+      item('active', B("Active rate: record & revert if you can't answer", 'एक्टिव रेट: जवाब न पता हो तो नोट करके बाद में बताएँ'), 5, hasUnknown ? (S.beatOK.unknown ? 1 : 0) : null,
+        B('"Let me note this down, check with my team and call you back."', '"मैं इसे नोट कर लेता/लेती हूँ, टीम से चेक करके आपको वापस कॉल करूँगा/करूँगी।"'), hasUnknown ? null : B('No tough question in this call', 'इस कॉल में कोई कठिन प्रश्न नहीं')),
+      item('ego', B("No taboo language that hurts the customer's ego", 'ग्राहक के अहं को चोट पहुँचाने वाली भाषा नहीं'), 5, ego ? 0 : 1, B('Never say "go and complain" / "talk to my boss". Stay calm and offer help.', '"जाकर शिकायत कर दो" / "मेरे बॉस से बात करो" कभी न कहें। शांत रहकर मदद की पेशकश करें।'),
+        ego ? B('Sheet rule: irritating language = full 30 marks deducted', 'शीट नियम: चिढ़ाने वाली भाषा = पूरे 30 अंक कटेंगे') : null),
+      item('crit', B('Does not criticise the customer ("you made a mistake")', 'ग्राहक की आलोचना नहीं ("आपने गलती की")'), 5, any('crit') ? 0 : 1, B('Say "Let me help you with this" instead of blaming.', 'दोष देने की जगह "मैं इसमें आपकी मदद करता/करती हूँ" कहें।')),
+      item('rhet', B('No rhetorical language ("I have just said it")', 'रेटोरिकल भाषा नहीं ("मैंने अभी बताया")'), 5, any('rhet') ? 0 : 1, B('Politely repeat: "Sure, let me explain once again."', 'विनम्रता से दोहराइए: "ज़रूर, मैं एक बार फिर समझाता/समझाती हूँ।"'))
+    ];
+    cats.push({ id: 'attitude', label: B('Service attitude', 'सर्विस एटीट्यूड'), pct: 30, items: att, egoWipe: ego });
+
+    /* ---------- totals ---------- */
+    let got = 0, maxApplicable = 0;
+    cats.forEach(function (c) {
+      const app = c.items.filter(i => i.s !== null && i.w > 0);
+      const wsum = app.reduce((s, i) => s + i.w, 0);
+      c.applicable = wsum > 0;
+      c.max = c.pct;
+      let g = wsum > 0 ? c.pct * app.reduce((s, i) => s + i.w * i.s, 0) / wsum : 0;
+      if (c.egoWipe) g = 0;
+      c.got = Math.round(g * 10) / 10;
+      app.forEach(i => { i.marks = c.egoWipe ? 0 : Math.round(c.pct * i.w * i.s / wsum * 10) / 10; i.max = Math.round(c.pct * i.w / wsum * 10) / 10; });
+      c.items.forEach(i => { if (i.marks === undefined) { i.marks = null; i.max = i.w > 0 ? 0 : null; } });
+      if (c.applicable) { got += c.got; maxApplicable += c.pct; }
+    });
+    const total = maxApplicable ? Math.round(got / maxApplicable * 1000) / 10 : 0;
+    const grade = total >= 85 ? 'Excellent' : total >= 70 ? 'Good' : total >= 50 ? 'Needs improvement' : 'Needs retraining';
+    return { total: total, grade: grade, cats: cats, turns: n, short: n < 3 };
+  }
+
+  MC.evaluate = evaluate;
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* localStorage wrapper: settings, attempt history and scenario rotation slots.
+ * Everything stays in the user's own browser. */
+(function (MC) {
+  'use strict';
+  const K = { settings: 'mct.v1.settings', history: 'mct.v1.history', slots: 'mct.v1.slots' };
+  function get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  MC.store = {
+    settings: () => get(K.settings, { name: '', center: '', lang: 'en', level: 1, filter: 'all', hints: true }),
+    saveSettings: s => set(K.settings, s),
+    history: () => get(K.history, []),
+    addAttempt: a => { const h = get(K.history, []); h.unshift(a); return set(K.history, h.slice(0, 300)); },
+    clearHistory: () => set(K.history, []),
+    importHistory: arr => { if (!Array.isArray(arr)) return false; return set(K.history, arr.slice(0, 300)); },
+    slots: () => get(K.slots, {}),
+    saveSlots: s => set(K.slots, s),
+    resetAll: () => { try { Object.values(K).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  };
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* Browser speech: text-to-speech (customer voice) and speech recognition (staff voice).
+ * Works best in Chrome / Edge. Typing is always available as a fallback. */
+(function (MC) {
+  'use strict';
+  const synth = window.speechSynthesis || null;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let voices = [];
+  function loadVoices() { if (synth) voices = synth.getVoices() || []; }
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+
+  const FEM = /female|zira|heera|veena|swara|neerja|samantha|priya|google (हिन्दी|hindi)|aria|jenny|sonia/i;
+  const MAL = /male|ravi|hemant|prabhat|madhur|david|mark|guy|ryan|james/i;
+
+  function findVoice(lang, gender) {
+    const pre = lang === 'hi' ? ['hi-IN', 'hi'] : ['en-IN', 'en-GB', 'en-US', 'en'];
+    for (let p = 0; p < pre.length; p++) {
+      const list = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().indexOf(pre[p].toLowerCase()) === 0);
+      if (list.length) {
+        const g = list.find(v => gender === 'f' ? (FEM.test(v.name) && !/\bmale\b/i.test(v.name)) : MAL.test(v.name));
+        return g || list[0];
+      }
+    }
+    return null;
+  }
+
+  let current = null;
+  const Speech = {
+    ttsOK: !!synth,
+    asrOK: !!SR,
+    voiceInfo: function () {
+      loadVoices();
+      return { hi: !!findVoice('hi', 'f'), en: !!findVoice('en', 'f'), count: voices.length };
+    },
+    /** Speak text. opts: {lang:'en'|'hi', gender:'m'|'f', rate, pitch}. Returns a Promise resolved at the end. */
+    speak: function (text, opts) {
+      opts = opts || {};
+      return new Promise(function (resolve) {
+        if (!synth) { resolve(); return; }
+        try {
+          const u = new SpeechSynthesisUtterance(text);
+          const lang = opts.lang || 'en';
+          const v = findVoice(lang, opts.gender || 'f');
+          if (v) u.voice = v;
+          u.lang = v ? v.lang : (lang === 'hi' ? 'hi-IN' : 'en-IN');
+          u.rate = opts.rate || 1;
+          u.pitch = opts.pitch || (opts.gender === 'm' ? 0.85 : 1.1);
+          let finished = false;
+          const fin = function () { if (!finished) { finished = true; if (current === u) current = null; resolve(); } };
+          u.onend = fin; u.onerror = fin;
+          current = u;
+          synth.speak(u);
+          // safety net: some browsers never fire onend
+          setTimeout(fin, Math.max(3000, text.length * 120));
+        } catch (e) { resolve(); }
+      });
+    },
+    cancel: function () { if (synth) { try { synth.cancel(); } catch (e) {} } current = null; },
+    isSpeaking: function () { return !!synth && synth.speaking; },
+
+    /** Listen once. handlers: onInterim(text), onFinal(text, seconds), onEnd(), onError(code). */
+    listen: function (lang, h) {
+      if (!SR) { h.onError && h.onError('unsupported'); return null; }
+      const r = new SR();
+      r.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      let t0 = 0, got = false;
+      r.onspeechstart = function () { if (!t0) t0 = Date.now(); };
+      r.onresult = function (e) {
+        if (!t0) t0 = Date.now();
+        let interim = '', fin = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const tr = e.results[i][0].transcript;
+          if (e.results[i].isFinal) fin += tr; else interim += tr;
+        }
+        if (interim && h.onInterim) h.onInterim(interim);
+        if (fin) { got = true; h.onFinal && h.onFinal(fin.trim(), (Date.now() - t0) / 1000); }
+      };
+      r.onerror = function (e) { h.onError && h.onError(e.error); };
+      r.onend = function () { h.onEnd && h.onEnd(got); };
+      try { r.start(); } catch (e) { h.onError && h.onError('start-failed'); return null; }
+      return r;
+    }
+  };
+  MC.Speech = Speech;
+})(window.MC = window.MC || {});
+
+</script>
+<script>
+/* UI controller */
+(function (MC) {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const SHOW = 7;
+  const ST = MC.store.settings();
+  let sess = null, rec = null, listening = false, custSpeaking = false, interruptedFlag = false;
+  let timerId = null, autoTries = 0, onHold = false, sampleIdx = 'en', samplePlaying = false;
+
+  /* ---------------- scenario rotation ---------------- */
+  const pool = (dir, lv) => (dir === 'in' ? MC.INBOUND : MC.OUTBOUND).filter(c => c.lv.indexOf(lv) >= 0);
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  function slotKey(lv, dir) { return 'L' + lv + dir; }
+  function getSlots(lv, dir, force) {
+    const all = MC.store.slots(); const k = slotKey(lv, dir);
+    const ids = pool(dir, lv).map(c => c.id);
+    let s = all[k];
+    const valid = s && s.slots && s.slots.length === SHOW && s.slots.every(i => ids.indexOf(i) >= 0) && s.queue.every(i => ids.indexOf(i) >= 0);
+    if (force || !valid) {
+      const o = shuf(ids); s = { slots: o.slice(0, SHOW), queue: o.slice(SHOW) };
+      all[k] = s; MC.store.saveSlots(all);
+    }
+    return s;
+  }
+  function rotateAll(lv, mode) {          // mode: 'shuffle' | 'next'
+    ['in', 'out'].forEach(dir => {
+      if (mode === 'shuffle') { getSlots(lv, dir, true); return; }
+      const all = MC.store.slots(); const s = getSlots(lv, dir);
+      const nxt = s.queue.splice(0, SHOW); const old = s.slots.slice();
+      while (nxt.length < SHOW) nxt.push(old.shift());
+      s.queue = s.queue.concat(old.filter(i => nxt.indexOf(i) < 0)); s.slots = nxt;
+      all[slotKey(lv, dir)] = s; MC.store.saveSlots(all);
+    });
+  }
+  function replaceDone(lv, dir, id) {      // circulate: finished scenario goes to the back of the queue
+    const all = MC.store.slots(); const s = getSlots(lv, dir); const i = s.slots.indexOf(id);
+    if (i < 0 || !s.queue.length) return;
+    const nx = s.queue.shift(); s.slots[i] = nx; s.queue.push(id);
+    all[slotKey(lv, dir)] = s; MC.store.saveSlots(all);
+  }
+  const caseById = id => MC.INBOUND.concat(MC.OUTBOUND).find(c => c.id === id);
+
+  /* ---------------- settings & header ---------------- */
+  function saveST() { MC.store.saveSettings(ST); }
+  function initSettings() {
+    $('inName').value = ST.name || ''; $('inCenter').value = ST.center || '';
+    $('selLang').value = ST.lang; $('chkHints').checked = ST.hints !== false;
+    $('inName').oninput = e => { ST.name = e.target.value; saveST(); };
+    $('inCenter').oninput = e => { ST.center = e.target.value; saveST(); };
+    $('selLang').onchange = e => { ST.lang = e.target.value; saveST(); renderChips(); };
+    $('chkHints').onchange = e => { ST.hints = e.target.checked; saveST(); renderChecklist(); };
+  }
+
+  function renderLevelTabs() {
+    $('levelTabs').innerHTML = [1, 2, 3].map(l =>
+      '<button class="tab' + (ST.level === l ? ' on' : '') + '" role="tab" data-l="' + l + '">' + MC.LEVELS[l].en + (ST.lang === 'hi' ? ' · ' + MC.LEVELS[l].hi : '') + '</button>').join('');
+    $('levelTabs').querySelectorAll('button').forEach(b => b.onclick = () => { ST.level = +b.dataset.l; saveST(); renderLevelTabs(); renderChips(); });
+  }
+  function bestFor(caseId, lv) {
+    const h = MC.store.history().filter(a => a.caseId === caseId && a.level === lv);
+    return h.length ? Math.max.apply(null, h.map(a => a.total)) : null;
+  }
+  function renderChips() {
+    const lv = ST.level, f = ST.filter || 'all', lang = ST.lang;
+    document.querySelectorAll('#dirFilter button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    const dirs = f === 'all' ? ['in', 'out'] : [f];
+    let html = '';
+    dirs.forEach(dir => {
+      getSlots(lv, dir).slots.forEach(id => {
+        const c = caseById(id); const best = bestFor(id, lv);
+        html += '<button class="chip' + (best != null ? ' done' : '') + '" data-id="' + id + '" data-dir="' + dir + '">' +
+          '<span class="ic">' + (dir === 'in' ? '📥' : '📤') + '</span><span>' +
+          '<span class="lb">' + (dir === 'in' ? 'Inbound' : 'Outbound') + ' · ' + esc(MC.CATS[c.cat][lang]) + '</span>' +
+          '<span class="tt">' + esc(c.t[lang === 'hi' ? 1 : 0]) + '</span>' +
+          (best != null ? '<span class="best">Best ' + best + '%</span>' : '') + '</span></button>';
+      });
+    });
+    $('chips').innerHTML = html;
+    $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => startCall(b.dataset.id, b.dataset.dir, ST.level));
+    const total = pool('in', lv).length, totalO = pool('out', lv).length;
+    $('pickerHint').textContent = SHOW + ' scenarios per call type are shown from a pool of ' + total + ' inbound and ' + totalO + ' outbound at this level. Finished scenarios rotate out automatically; use Shuffle or Next set for a fresh mix.';
+  }
+
+  /* ---------------- mic check ---------------- */
+  function initMicCheck() {
+    const v = MC.Speech.voiceInfo();
+    $('stAsr').textContent = MC.Speech.asrOK ? 'Available ✓' : 'Not supported - use typing or Chrome/Edge';
+    $('stTts').textContent = MC.Speech.ttsOK ? 'Available ✓' : 'Not supported';
+    $('stHi').textContent = v.hi ? 'Yes ✓' : 'Not found (text will still show)';
+    $('stEn').textContent = v.en ? 'Yes ✓' : 'Not found';
+    $('btnTestSpeaker').onclick = () => MC.Speech.speak(ST.lang === 'hi' ? 'नमस्ते, यह एक टेस्ट है। क्या आप मुझे सुन सकते हैं?' : 'Hello, this is a test. Can you hear me?', { lang: ST.lang, gender: 'f' });
+    $('btnTestMic').onclick = () => {
+      $('micOut').textContent = 'Listening… speak now.';
+      MC.Speech.listen(ST.lang, {
+        onInterim: t => $('micOut').textContent = '… ' + t,
+        onFinal: t => $('micOut').textContent = '✓ Heard: “' + t + '”',
+        onError: e => $('micOut').textContent = e === 'not-allowed' ? 'Microphone blocked. Allow it in the browser address bar.' : e === 'unsupported' ? 'Voice input is not supported in this browser. Please type your replies.' : 'Mic problem: ' + e,
+        onEnd: got => { if (!got && $('micOut').textContent.indexOf('Listening') === 0) $('micOut').textContent = 'Nothing heard. Check your microphone and try again.'; }
+      });
+    };
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => { const x = MC.Speech.voiceInfo(); $('stHi').textContent = x.hi ? 'Yes ✓' : 'Not found (text will still show)'; $('stEn').textContent = x.en ? 'Yes ✓' : 'Not found'; };
+  }
+
+  /* ---------------- sample calls ---------------- */
+  function renderSample() {
+    const s = MC.SAMPLES[sampleIdx];
+    document.querySelectorAll('#samples .tab').forEach(b => b.classList.toggle('on', b.dataset.sample === sampleIdx));
+    $('sampleBox').innerHTML = '<p><b>' + esc(s.title) + '</b><br><span class="muted small">' + esc(s.about) + '</span></p>' +
+      s.lines.map((l, i) => '<div class="tl ' + l.w + '" id="sl' + i + '"><div class="who">' + (l.w === 'a' ? 'Staff (you)' : 'Customer') + '</div>' + esc(l.t) +
+        (l.tags ? '<div class="tags">' + l.tags.map(t => '<span class="tag">✓ ' + esc(t) + '</span>').join('') + '</div>' : '') + '</div>').join('');
+  }
+  async function playSample() {
+    if (samplePlaying) return; const s = MC.SAMPLES[sampleIdx]; samplePlaying = true;
+    $('btnPlay').disabled = true; $('btnStopSample').disabled = false;
+    for (let i = 0; i < s.lines.length && samplePlaying; i++) {
+      const el = $('sl' + i); el.classList.add('playing'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      await MC.Speech.speak(s.lines[i].t, { lang: s.lang, gender: s.lines[i].w === 'a' ? 'm' : 'f', rate: 0.95 });
+      if (!MC.Speech.ttsOK) await sleep(1200);
+      el.classList.remove('playing'); await sleep(250);
+    }
+    stopSample();
+  }
+  function stopSample() {
+    samplePlaying = false; MC.Speech.cancel();
+    document.querySelectorAll('.tl.playing').forEach(e => e.classList.remove('playing'));
+    $('btnPlay').disabled = false; $('btnStopSample').disabled = true;
+  }
+  function initSamples() {
+    renderSample();
+    document.querySelectorAll('#samples .tab').forEach(b => b.onclick = () => { stopSample(); sampleIdx = b.dataset.sample; renderSample(); });
+    $('btnPlay').onclick = playSample; $('btnStopSample').onclick = stopSample;
+    $('btnTryThis').onclick = () => { const s = MC.SAMPLES[sampleIdx]; ST.lang = s.lang; $('selLang').value = s.lang; saveST(); startCall(s.caseId, s.dir, 1); };
+  }
+
+  /* ---------------- live call ---------------- */
+  function bubble(who, text) {
+    const d = document.createElement('div'); d.className = 'msg ' + who;
+    d.innerHTML = who === 'sys' ? esc(text) : '<small>' + (who === 'cust' ? 'Customer' : 'You') + '</small>' + esc(text);
+    $('chat').appendChild(d); $('chat').scrollTop = $('chat').scrollHeight;
+  }
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+
+  function startCall(caseId, dir, lv) {
+    stopSample(); stopListen(); MC.Speech.cancel();
+    const c = caseById(caseId); const sc = MC.build(c, dir, lv);
+    sess = new MC.Session(sc, ST.lang); onHold = false; interruptedFlag = false; autoTries = 0;
+    $('result').classList.add('hidden'); $('call').classList.remove('hidden');
+    $('chat').innerHTML = ''; $('liveText').textContent = ''; $('inText').value = '';
+    $('btnHold').textContent = '⏸ Put on hold';
+    const lang = ST.lang;
+    $('callBadges').innerHTML = '<span class="badge">' + (dir === 'in' ? '📥 Inbound' : '📤 Outbound') + '</span><span class="badge">' + esc(MC.CATS[sc.cat][lang]) + '</span><span class="badge">' + esc(MC.LEVELS[lv][lang]) + '</span>' +
+      (sc.twist ? '<span class="badge warn">Twist</span>' : '');
+    $('callTitle').textContent = sc.title[lang];
+    $('callBrief').innerHTML = esc(MC.BRIEF[dir][lang]) + (dir === 'out' ? ' <b>' + esc(sc.cust[lang]) + '</b>.' : '') + (sc.twist ? '<br>' + esc(sc.twist[lang]) : '') +
+      (lv === 3 ? '<br>' + (lang === 'hi' ? 'एक्सपर्ट: ग्राहक नाराज़ हो सकता है और कठिन प्रश्न पूछेगा।' : 'Expert: expect an upset customer and tough questions.') : '');
+    $('callTimer').textContent = '00:00'; clearInterval(timerId);
+    const t0 = Date.now(); timerId = setInterval(() => { if (sess && !sess.ended) $('callTimer').textContent = fmt(Math.floor((Date.now() - t0) / 1000)); }, 500);
+    renderChecklist();
+    bubble('sys', dir === 'in' ? (lang === 'hi' ? '📞 फोन बज रहा है… कॉल उठाइए और बोलना शुरू कीजिए।' : '📞 The phone is ringing… pick up and start speaking.')
+      : (lang === 'hi' ? '📞 कस्टमर को डायल किया जा रहा है…' : '📞 Dialling the customer…'));
+    $('call').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const first = sess.start();
+    if (first.length) deliver(first); else maybeListen();
+  }
+
+  const CHK = {
+    in: [['greet', 'Greeting + "mobile service center"'], ['helpq', '"How may I help you?"'], ['privRec', 'Privacy (call is recorded)'], ['paraphrase', 'Paraphrase the issue'], ['probe', 'Probing question'], ['other', 'Any other help?'], ['closeDay', 'Closing "have a nice day"']],
+    out: [['greet', 'Greeting'], ['selfIntro', 'Introduce yourself'], ['id', 'Confirm customer identity'], ['convenient', 'Right time to talk?'], ['privRec', 'Privacy (call is recorded)'], ['purpose', 'Purpose of call'], ['other', 'Any other help?'], ['closeDay', 'Closing "have a nice day"']]
+  };
+  function renderChecklist() {
+    const box = $('checklist');
+    if (!sess || ST.hints === false || sess.sc.level === 3) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    const any = k => sess.turns.some(a => a[k]);
+    box.innerHTML = '<h3>✔ Live checklist</h3><ul>' + CHK[sess.sc.dir].map(c => '<li class="' + (any(c[0]) ? 'ok' : '') + '"><span class="t">' + (any(c[0]) ? '✓' : '○') + '</span>' + esc(c[1]) + '</li>').join('') + '</ul>' +
+      '<p class="muted small">Hidden at Expert level. Use the standard phrases from the sheet.</p>';
+  }
+
+  async function deliver(lines) {
+    custSpeaking = true; stopListen();
+    for (let i = 0; i < lines.length; i++) {
+      if (!sess) return;
+      await sleep(i ? 350 : 500);
+      if (interruptedFlag && i > 0) break;
+      bubble('cust', lines[i].text);
+      if (MC.Speech.ttsOK) await MC.Speech.speak(lines[i].text, { lang: ST.lang, gender: sess.sc.cust.g, rate: sess.sc.cat === 'irate' ? 1.08 : 1 });
+      else await sleep(Math.min(3500, 600 + lines[i].text.length * 45));
+    }
+    custSpeaking = false;
+    if (sess && sess.ended) { await sleep(900); finish(); return; }
+    maybeListen();
+  }
+
+  function maybeListen() {
+    if (!sess || sess.ended || onHold) return;
+    if ($('chkAuto').checked && MC.Speech.asrOK && autoTries < 2) startListen(true);
+  }
+  function startListen(auto) {
+    if (!sess || listening || sess.ended) return;
+    if (custSpeaking) { interruptedFlag = true; MC.Speech.cancel(); }
+    listening = true; $('btnMic').classList.add('rec'); $('btnMic').textContent = '⏹ Listening… tap to stop';
+    rec = MC.Speech.listen(ST.lang, {
+      onInterim: t => $('liveText').textContent = '🎤 ' + t,
+      onFinal: (t, dur) => { autoTries = 0; $('liveText').textContent = ''; sendStaff(t, { voice: true, dur: dur }); },
+      onError: e => {
+        $('liveText').textContent = e === 'not-allowed' ? '⚠ Microphone blocked - allow it or type your reply.' : e === 'unsupported' ? '⚠ Voice not supported here - please type.' : (e === 'no-speech' || e === 'aborted') ? '' : '⚠ Mic issue (' + e + ') - you can type.';
+        if (e === 'not-allowed' || e === 'unsupported') $('chkAuto').checked = false;
+      },
+      onEnd: got => { listening = false; if (!got && !custSpeaking) interruptedFlag = false; $('btnMic').classList.remove('rec'); $('btnMic').textContent = '🎤 Tap to speak'; if (!got && auto) { autoTries++; if (autoTries < 2 && sess && !sess.ended && !custSpeaking) maybeListen(); else if (autoTries >= 2) $('liveText').textContent = 'Tap the mic to speak, or type below.'; } }
+    });
+    if (!rec) { listening = false; $('btnMic').classList.remove('rec'); $('btnMic').textContent = '🎤 Tap to speak'; }
+  }
+  function stopListen() { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } listening = false; $('btnMic').classList.remove('rec'); $('btnMic').textContent = '🎤 Tap to speak'; }
+
+  async function sendStaff(text, meta) {
+    text = (text || '').trim(); if (!text || !sess || sess.ended) return;
+    if (onHold) { toggleHold(); }
+    meta = meta || {};
+    if (custSpeaking || MC.Speech.isSpeaking() || interruptedFlag) { meta.interrupted = true; MC.Speech.cancel(); bubble('sys', ST.lang === 'hi' ? '(आपने ग्राहक को बीच में टोका)' : '(you interrupted the customer)'); }
+    interruptedFlag = false; stopListen();
+    bubble('staff', text); $('inText').value = ''; $('liveText').textContent = '';
+    const r = sess.say(text, meta); renderChecklist();
+    await deliver(r.lines);
+    if (r.end && sess && !sess.ended) { sess.ended = true; await sleep(700); finish(); }
+  }
+
+  function toggleHold() {
+    if (!sess || sess.ended) return;
+    if (!onHold) {
+      onHold = true; sess.startHold(); stopListen(); MC.Speech.cancel();
+      $('btnHold').textContent = '▶ Resume call'; bubble('sys', '⏸ Customer is on hold… (more than 2 minutes loses marks)');
+    } else {
+      onHold = false; const l = sess.endHold(); $('btnHold').textContent = '⏸ Put on hold';
+      bubble('sys', '▶ Call resumed. Thank the customer for waiting and apologise.'); deliver(l);
+    }
+  }
+
+  /* ---------------- result ---------------- */
+  function finish() {
+    if (!sess) return; clearInterval(timerId); stopListen(); MC.Speech.cancel(); custSpeaking = false;
+    sess.end(); const S = sess; const ev = MC.evaluate(S); const lang = S.lang;
+    $('call').classList.add('hidden');
+    if (S.turns.length >= 2) {
+      MC.store.addAttempt({
+        ts: Date.now(), caseId: S.sc.caseId, level: S.sc.level, dir: S.sc.dir, lang: lang, name: ST.name || '', center: ST.center || '',
+        title: S.sc.title, cat: S.sc.cat, total: ev.total, grade: ev.grade,
+        cats: ev.cats.map(c => ({ id: c.id, got: c.got, max: c.max, na: !c.applicable })),
+        log: S.log.slice(0, 80)
+      });
+      replaceDone(S.sc.level, S.sc.dir, S.sc.caseId);
+    }
+    renderResult(S, ev); renderChips(); renderProgress();
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const clsFor = r => r >= 0.85 ? 'ok' : r >= 0.5 ? 'mid' : 'no';
+  function renderResult(S, ev) {
+    const lang = S.lang; const col = ev.total >= 85 ? 'var(--good)' : ev.total >= 50 ? 'var(--warn)' : 'var(--bad)';
+    let h = '<div class="score-head"><div class="ring" style="--p:' + ev.total + ';--c:' + col + '"><span>' + ev.total + '</span></div><div><h2>' + esc(ev.grade) + '</h2>' +
+      '<div class="muted">' + esc(S.sc.title[lang]) + '<br>' + (S.sc.dir === 'in' ? 'Inbound' : 'Outbound') + ' · ' + esc(MC.LEVELS[S.sc.level].en) + ' · ' + S.turns.length + ' staff turns' +
+      (ST.name ? '<br>' + esc(ST.name) + (ST.center ? ' · ' + esc(ST.center) : '') : '') + '</div></div></div>';
+    if (ev.short) h += '<p class="no">Very short call - speak at least 3 turns for a meaningful score.</p>';
+    h += '<div class="catbars">' + ev.cats.map(c => c.applicable ? '<div class="catbar"><div class="top"><span>' + esc(c.label[lang]) + '</span><b>' + c.got + ' / ' + c.max + '</b></div><div class="bar"><i style="width:' + (c.got / c.max * 100) + '%"></i></div></div>'
+      : '<div class="catbar"><div class="top"><span>' + esc(c.label[lang]) + '</span><b class="muted">N/A</b></div></div>').join('') + '</div>';
+    ev.cats.forEach(c => {
+      h += '<div class="cat-h"><span>' + esc(c.label[lang]) + '</span><span>' + (c.applicable ? c.got + ' / ' + c.max : 'N/A') + '</span></div>';
+      if (c.egoWipe) h += '<p class="no small">⚠ Irritating language was used or the customer showed dissatisfaction with your attitude - the sheet deducts the full 30 marks.</p>';
+      if (!c.items.length) { h += '<p class="muted small">Not applicable in this scenario (no repair / follow-up content).</p>'; return; }
+      h += '<table class="sc"><thead><tr><th>Parameter</th><th class="n">Marks</th></tr></thead><tbody>' + c.items.map(i => {
+        if (i.s === null) return '<tr><td>' + esc(i.label[lang]) + (i.note ? '<span class="std">' + esc(i.note[lang]) + '</span>' : '') + '</td><td class="n muted">N/A</td></tr>';
+        const r = i.s; const adv = i.w === 0;
+        return '<tr><td>' + esc(i.label[lang]) + (adv ? ' <span class="muted small">(tracked, no deduction)</span>' : '') +
+          (r < 1 && i.std ? '<span class="std">💡 ' + esc(i.std[lang]) + '</span>' : '') + (r < 1 && i.note ? '<span class="std">' + esc(i.note[lang]) + '</span>' : '') +
+          '</td><td class="n ' + clsFor(r) + '">' + (adv ? (r ? '✓' : '✗') : i.marks + ' / ' + i.max) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    });
+    h += '<details><summary><b>Call transcript</b></summary><div class="transcript">' + S.log.map(m => '<div class="tl ' + (m.who === 'staff' ? 'a' : 'c') + '"><div class="who">' + (m.who === 'staff' ? 'You' : 'Customer') + '</div>' + esc(m.text) + '</div>').join('') + '</div></details>';
+    h += '<div class="btns" style="margin-top:14px"><button class="btn primary" id="btnRetry">↻ Retry this scenario</button><button class="btn" id="btnNextSc">Next scenario →</button><button class="btn" id="btnBack">Back to list</button></div>';
+    $('result').innerHTML = h; $('result').classList.remove('hidden');
+    $('btnRetry').onclick = () => startCall(S.sc.caseId, S.sc.dir, S.sc.level);
+    $('btnNextSc').onclick = () => { const s = getSlots(S.sc.level, S.sc.dir).slots; startCall(s[Math.floor(Math.random() * s.length)], S.sc.dir, S.sc.level); };
+    $('btnBack').onclick = () => { $('result').classList.add('hidden'); $('picker').scrollIntoView({ behavior: 'smooth' }); };
+  }
+
+  /* ---------------- progress ---------------- */
+  function renderProgress() {
+    const h = MC.store.history();
+    if (!h.length) { $('stats').innerHTML = '<p class="muted">No attempts yet. Finish a mock call and your scores will be saved here.</p>'; $('historyList').innerHTML = ''; return; }
+    const avg = a => a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length * 10) / 10 : 0;
+    const cat = id => { const v = h.map(a => a.cats.find(c => c.id === id)).filter(c => c && !c.na && c.max); return v.length ? Math.round(avg(v.map(c => c.got / c.max * 100))) : '-'; };
+    const lvc = l => h.filter(a => a.level === l).length;
+    $('stats').innerHTML = '<div class="stats">' +
+      [['Calls', h.length], ['Average', avg(h.map(a => a.total)) + '%'], ['Best', Math.max.apply(null, h.map(a => a.total)) + '%'],
+       ['Process', cat('process') + '%'], ['Etiquette', cat('etiquette') + '%'], ['Polite', cat('polite') + '%'], ['Problem solving', cat('problem') + '%'], ['Attitude', cat('attitude') + '%'],
+       ['Beginner / Inter. / Expert', lvc(1) + ' / ' + lvc(2) + ' / ' + lvc(3)]].map(x => '<div class="stat"><span class="muted small">' + x[0] + '</span><b>' + x[1] + '</b></div>').join('') + '</div>';
+    $('historyList').innerHTML = h.slice(0, 15).map(a => '<div class="hist"><span>' + new Date(a.ts).toLocaleString() + ' · ' + (a.dir === 'in' ? '📥' : '📤') + ' ' + esc((a.title && (a.title[a.lang] || a.title.en)) || a.caseId) + '</span><span><b>' + a.total + '%</b> · ' + esc(MC.LEVELS[a.level].en) + ' · ' + (a.lang === 'hi' ? 'हिन्दी' : 'English') + '</span></div>').join('');
+  }
+  function initProgress() {
+    $('btnExport').onclick = () => {
+      const blob = new Blob([JSON.stringify(MC.store.history(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mock-call-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $('fileImport').onchange = e => {
+      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { try { if (MC.store.importHistory(JSON.parse(r.result))) { renderProgress(); renderChips(); } else alert('Invalid file'); } catch (x) { alert('Invalid file'); } };
+      r.readAsText(f); e.target.value = '';
+    };
+    $('btnClear').onclick = () => { if (confirm('Delete all saved attempts from this browser?')) { MC.store.clearHistory(); renderProgress(); renderChips(); } };
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    initSettings(); renderLevelTabs(); renderChips(); initMicCheck(); initSamples(); initProgress(); renderProgress();
+    document.querySelectorAll('#dirFilter button').forEach(b => b.onclick = () => { ST.filter = b.dataset.f; saveST(); renderChips(); });
+    $('btnShuffle').onclick = () => { rotateAll(ST.level, 'shuffle'); renderChips(); };
+    $('btnRotate').onclick = () => { rotateAll(ST.level, 'next'); renderChips(); };
+    $('btnMic').onclick = () => { if (listening) stopListen(); else { autoTries = 0; startListen(false); } };
+    $('btnSend').onclick = () => sendStaff($('inText').value);
+    $('inText').onkeydown = e => { if (e.key === 'Enter') sendStaff($('inText').value); };
+    $('btnHold').onclick = toggleHold;
+    $('btnEnd').onclick = () => { if (sess && !sess.ended) finish(); };
+    MC._debug = { get sess() { return sess; }, startCall: startCall, sendStaff: sendStaff, finish: finish };
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+})(window.MC = window.MC || {});
+
+</script>
 <script>window.addEventListener("load",function(){if(!(window.MC&&MC.store&&MC.Speech)){document.getElementById("loadWarn").style.display="block";}});</script>
 </body>
 </html>

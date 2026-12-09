@@ -84,6 +84,36 @@
     irateOpen: B("I am really fed up with this! ", 'मैं इस सबसे बहुत परेशान हूँ! ')
   };
 
+  // Contextual answers to staff questions, and acknowledgements of what staff said
+  MC.ANS = {
+    model: [B("I'm not sure of the exact model name. It is about eight months old and the name is on the box.", 'मुझे सही मॉडल नाम याद नहीं है। यह लगभग आठ महीने पुराना है और नाम बॉक्स पर लिखा है।')],
+    since: [B('It started about three days ago.', 'यह लगभग तीन दिन पहले से शुरू हुआ।'), B('It has been like this for around a week now.', 'यह अब करीब एक हफ्ते से ऐसा ही है।')],
+    tried: [B('Yes, I already restarted it once, but nothing changed.', 'जी, मैंने एक बार रीस्टार्ट करके देखा, पर कुछ नहीं बदला।')],
+    invoice: [B('Yes, I have the bill with me.', 'जी, बिल मेरे पास है।')],
+    warranty: [B('I bought it about eight months ago, so I think it is under warranty.', 'मैंने इसे लगभग आठ महीने पहले खरीदा था, तो मुझे लगता है यह वारंटी में है।')],
+    number: [B('You can reach me on this same number.', 'आप मुझसे इसी नंबर पर बात कर सकते हैं।')],
+    charger: [B('I am using the original charger that came in the box.', 'मैं वही ओरिजिनल चार्जर इस्तेमाल कर रहा हूँ जो बॉक्स में आया था।')],
+    soft: [B("Yes, that's right.", 'हाँ, बिल्कुल सही है।'), B('Yes, exactly.', 'जी, यही बात है।')],
+    dmgNo: [B('No, it was never dropped and there is no water damage.', 'नहीं, यह कभी गिरा नहीं और पानी से भी खराब नहीं हुआ।')],
+    dmgDrop: [B('Yes, it fell down once by mistake.', 'हाँ, यह एक बार गलती से गिर गया था।')],
+    dmgWater: [B('Yes, it fell in water yesterday. That is why I am worried.', 'हाँ, यह कल पानी में गिर गया था। इसीलिए मैं चिंतित हूँ।')],
+    unknown: [B("I'm not sure about that. Could you please explain?", 'इस बारे में मुझे पक्का नहीं पता। क्या आप समझा सकते हैं?')]
+  };
+  MC.ACK = {
+    paraphrase: [B('Yes, that is exactly my problem.', 'जी, मेरी यही समस्या है।')],
+    apology: [B('Okay, thank you for saying that.', 'ठीक है, ऐसा कहने के लिए धन्यवाद।')],
+    steps: [B('Okay, I will try that right now.', 'ठीक है, मैं अभी यह करके देखता हूँ।')],
+    hours: [B('Okay, I have noted the timings.', 'ठीक है, मैंने समय नोट कर लिया।')],
+    address: [B('Alright, I know that area.', 'ठीक है, वह इलाका मुझे पता है।')],
+    bring: [B('Okay, I will bring those and take a backup first.', 'ठीक है, मैं यह सब साथ लाऊँगा और पहले बैकअप ले लूँगा।')],
+    sms: [B('Yes please, send it on this number.', 'जी हाँ, इसी नंबर पर भेज दीजिए।')],
+    revert: [B('Okay, I will wait for your call.', 'ठीक है, मैं आपके कॉल का इंतज़ार करूँगा।')],
+    eta: [B('Okay, that timing works for me.', 'ठीक है, यह समय मेरे लिए ठीक है।')],
+    charges: [B('Alright, I understand the charges now.', 'ठीक है, अब मुझे चार्ज समझ आ गया।')],
+    status: [B('I see, thanks for the update.', 'अच्छा, अपडेट के लिए धन्यवाद।')],
+    avail: [B('Okay, I will call before coming.', 'ठीक है, मैं आने से पहले कॉल कर लूँगा।')]
+  };
+
   MC.BRIEF = {
     in: B('You are the service-center staff. The customer is calling you.', 'आप सर्विस सेंटर स्टाफ हैं। ग्राहक आपको कॉल कर रहा है।'),
     out: B('You are the service-center staff. You are calling the customer.', 'आप सर्विस सेंटर स्टाफ हैं। आप ग्राहक को कॉल कर रहे हैं।'),
@@ -117,6 +147,7 @@
       ps: variant === 'normal' ? ps : [], variant: variant, visit: !!c.visit, bad: c.bad || null,
       needApology: c.cat === 'irate' || level === 3 || !!c.apology,
       hasPraise: !!c.praise,
+      dmg: c.id === 'I4' ? 'Drop' : c.id === 'I11' ? 'Water' : 'No',
       cust: nm,
       twist: variant === 'busy' ? MC.BRIEF.busy : variant === 'another' ? MC.BRIEF.another : null
     };

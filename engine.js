@@ -20,6 +20,29 @@
 
   Session.prototype._c = function (o) { return { who: 'cust', text: L(o, this.lang) }; };
 
+  /** Contextual customer reply to what the staff just said: answers questions, acknowledges information. */
+  Session.prototype._ctx = function (a) {
+    const used = this.usedCtx || (this.usedCtx = {});
+    const take = (bank, key) => { const arr = bank[key]; const i = used[key] || 0; used[key] = i + 1; return arr[i % arr.length]; };
+    const out = [];
+    const A = MC.ANS, K = MC.ACK, sc = this.sc;
+    if (a.qSoft) out.push(take(A, 'soft'));
+    const qs = [['qName', null], ['qModel', 'model'], ['qSince', 'since'], ['qTried', 'tried'], ['qCharger', 'charger'], ['qInvoice', 'invoice'], ['qWarranty', 'warranty'], ['qNumber', 'number'], ['qDamage', 'dmg' + sc.dmg]];
+    qs.forEach(q => {
+      if (!a[q[0]] || out.length >= 2) return;
+      if (q[0] === 'qName') out.push({ en: 'My name is ' + sc.cust.en.replace(/^(Mr|Ms|Mrs)\.\s*/, '') + '.', hi: 'मेरा नाम ' + sc.cust.hi.replace(/^(श्रीमती|सुश्री|श्री)\s*/, '') + ' है।' });
+      else out.push(take(A, q[1]));
+    });
+    if (!out.length && a.probes > 0 && !a.qSoft) out.push(take(A, 'unknown'));
+    if (out.length < 2) {
+      const order = [['paraphrase', 'paraphrase'], ['apology', 'apology'], ['steps', 'steps'], ['hours', 'hours'], ['address', 'address'], ['invoice', 'bring'], ['backup', 'bring'], ['accessories', 'bring'], ['sms', 'sms'], ['revert', 'revert'], ['eta', 'eta'], ['charges', 'charges'], ['status', 'status'], ['avail', 'avail']];
+      for (let i = 0; i < order.length; i++) {
+        if (a[order[i][0]] && !(order[i][0] === 'paraphrase' && a.qSoft)) { out.push(take(K, order[i][1])); break; }
+      }
+    }
+    return out.slice(0, 2);
+  };
+
   /** Called once when the call connects; returns the customer's first lines. */
   Session.prototype.start = function () {
     const out = [];
@@ -108,7 +131,7 @@
     if (this.stage === 'shortdone') {
       this.wrapTurns++;
       if (a.closeThanks || a.closeDay) { push(G.bye); return done(true); }
-      if (this.wrapTurns >= 3) { push(G.leaving); return done(true); }
+      if (this.wrapTurns >= 4) { push(G.leaving); return done(true); }
       push(G.wrapNudge); return done(false);
     }
 
@@ -121,12 +144,20 @@
       if (!ok) {
         this.miss++;
         if (this.miss === 1) {
+          this._ctx(a).forEach(push);
           push(G.miss[cur.need[0]] || G.miss.probe); return done(false);
         }
         advance = true;   // second miss: customer moves on
       }
       this.beatOK[cur.key] = !!ok; this.miss = 0; this.bi++;
-      if (ok && this.bi < sc.beats.length) push(rndPick(G.fillers));
+      const cx = this._ctx(a);
+      if (cx.length) cx.forEach(push); else if (ok && this.bi < sc.beats.length) push(rndPick(G.fillers));
+      // do not ask for something the staff already explained earlier in the call
+      const INFO = ['steps', 'visit', 'hours', 'eta', 'status', 'charges', 'avail', 'jobsheet'];
+      while (sc.beats[this.bi] && sc.beats[this.bi].need.every(k => INFO.indexOf(k) >= 0) &&
+             sc.beats[this.bi].need.some(k => this.turns.some(t => t[k]))) {
+        this.beatOK[sc.beats[this.bi].key] = true; this.bi++;
+      }
       const next = sc.beats[this.bi];
       if (next) { push(next.say); return done(false); }
       push(G.wrap); this.stage = 'wrap'; return done(false);
@@ -136,8 +167,9 @@
       this.wrapTurns++;
       if (a.other) { push(G.final); this.thanksSaid = true; this.stage = 'final'; return done(false); }
       if (a.closeThanks || a.closeDay) { push(G.bye); return done(true); }
-      if (this.wrapTurns >= 3) { push(G.leaving); return done(true); }
-      push(G.wrapNudge); return done(false);
+      if (this.wrapTurns >= 4) { push(G.leaving); return done(true); }
+      const cw = this._ctx(a); if (cw.length) cw.forEach(push); else push(G.wrapNudge);
+      return done(false);
     }
 
     if (this.stage === 'final') {
