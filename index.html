@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile Service Center - Mock Call Trainer</title>
+  <meta name="description" content="Live inbound and outbound mock-call practice for mobile service center staff, in Hindi and English, scored on the telephonic service evaluation sheet.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div id="loadWarn" style="display:none;background:#fff3cd;color:#5c4400;border:1px solid #e0b100;padding:12px 14px;margin:0 0 12px;font:16px/1.4 system-ui,sans-serif">
+  <b>The page files did not load.</b> <code>index.html</code> must stay in the same folder as style.css and the .js files.
+  Please <b>extract the whole zip first</b> (do not open it from inside the zip), then open <code>index.html</code> again.
+  Or open <code>Mock-Call-Trainer-Standalone.html</code>, which needs no other files.
+</div>
+
+  <header class="hero">
+    <h1>📞 Mock Call Trainer <span class="sub">Mobile service center staff</span></h1>
+    <p>Practise live <b>inbound</b> and <b>outbound</b> calls in <b>English</b> or <b>हिन्दी</b>. The customer replies to what you actually say, and you get a parameter-wise score on the telephonic service evaluation sheet.</p>
+  </header>
+
+  <!-- Settings -->
+  <section class="card row" aria-label="Settings">
+    <input id="inName" type="text" placeholder="Your name (optional)" autocomplete="off">
+    <input id="inCenter" type="text" placeholder="Your center name (optional)" autocomplete="off">
+    <select id="selLang" aria-label="Language you will speak">
+      <option value="en">Speak: English</option>
+      <option value="hi">बोलें: हिन्दी</option>
+    </select>
+    <label class="chk"><input id="chkHints" type="checkbox" checked> Show live checklist</label>
+  </section>
+
+  <!-- Mic check -->
+  <details class="card" id="micCheck">
+    <summary><b>🎙️ Microphone check (do this first)</b></summary>
+    <div class="mic-body">
+      <p class="muted">Use Chrome or Edge on a laptop or Android phone for voice. Allow the microphone when asked. If voice does not work you can always <b>type</b> your replies.</p>
+      <ul class="status">
+        <li>Speech recognition (your voice): <b id="stAsr">checking…</b></li>
+        <li>Customer voice (speaker): <b id="stTts">checking…</b></li>
+        <li>Hindi voice installed: <b id="stHi">checking…</b> · English voice: <b id="stEn">checking…</b></li>
+      </ul>
+      <div class="btns">
+        <button class="btn" id="btnTestSpeaker">🔊 Test customer voice</button>
+        <button class="btn" id="btnTestMic">🎤 Test my microphone</button>
+      </div>
+      <div class="micout" id="micOut" aria-live="polite">Your test sentence will appear here.</div>
+      <p class="muted small">Tip: speak at a steady pace, wait for the customer to finish (talking over them counts as an interruption), and keep the standard phrases from the evaluation sheet.</p>
+    </div>
+  </details>
+
+  <!-- Sample calls -->
+  <section class="card" id="samples">
+    <h2>🎧 Listen first: two sample calls</h2>
+    <p class="muted">Play a model call to hear how it should sound. Each staff line shows the evaluation parameters it satisfies.</p>
+    <div class="tabs small" role="tablist">
+      <button class="tab on" data-sample="en" role="tab">English · Inbound</button>
+      <button class="tab" data-sample="hi" role="tab">हिन्दी · Outbound</button>
+    </div>
+    <div class="btns">
+      <button class="btn primary" id="btnPlay">▶ Play sample</button>
+      <button class="btn" id="btnStopSample" disabled>■ Stop</button>
+      <button class="btn" id="btnTryThis">Practise this scenario →</button>
+    </div>
+    <div id="sampleBox" class="transcript"></div>
+  </section>
+
+  <!-- Level tabs -->
+  <nav class="tabs" id="levelTabs" role="tablist" aria-label="Difficulty level"></nav>
+
+  <!-- Scenario picker -->
+  <section class="card" id="picker">
+    <div class="toolbar">
+      <div class="seg" id="dirFilter" role="group" aria-label="Call type">
+        <button data-f="all" class="on">All</button>
+        <button data-f="in">📥 Inbound</button>
+        <button data-f="out">📤 Outbound</button>
+      </div>
+      <div class="btns">
+        <button class="btn" id="btnShuffle" title="Draw a new random set of 7 per call type">🔀 Shuffle</button>
+        <button class="btn" id="btnRotate" title="Replace all with the next unseen scenarios">🔄 Next set</button>
+      </div>
+    </div>
+    <p class="muted small" id="pickerHint"></p>
+    <div id="chips" class="chips"></div>
+  </section>
+
+  <!-- Live call -->
+  <section class="card hidden" id="call" aria-live="polite">
+    <div class="call-head">
+      <div>
+        <div class="badge-row" id="callBadges"></div>
+        <h2 id="callTitle"></h2>
+        <p class="muted" id="callBrief"></p>
+      </div>
+      <div class="timer" id="callTimer">00:00</div>
+    </div>
+    <div class="call-grid">
+      <div>
+        <div class="chat" id="chat"></div>
+        <div class="live" id="liveText"></div>
+        <div class="composer">
+          <button class="btn mic" id="btnMic" title="Tap and speak">🎤 Tap to speak</button>
+          <input id="inText" type="text" placeholder="…or type your reply and press Enter" autocomplete="off">
+          <button class="btn primary" id="btnSend">Send</button>
+        </div>
+        <div class="btns spread">
+          <label class="chk"><input id="chkAuto" type="checkbox" checked> Auto-listen after the customer speaks</label>
+          <span>
+            <button class="btn" id="btnHold">⏸ Put on hold</button>
+            <button class="btn danger" id="btnEnd">☎ End call &amp; score</button>
+          </span>
+        </div>
+      </div>
+      <aside class="check" id="checklist" aria-label="Live checklist"></aside>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section class="card hidden" id="result"></section>
+
+  <!-- Progress -->
+  <section class="card" id="progress">
+    <div class="toolbar">
+      <h2>📈 My progress <span class="muted small">(saved only in this browser)</span></h2>
+      <div class="btns">
+        <button class="btn" id="btnExport">Export</button>
+        <label class="btn" for="fileImport">Import</label>
+        <input id="fileImport" type="file" accept="application/json" hidden>
+        <button class="btn danger" id="btnClear">Clear</button>
+      </div>
+    </div>
+    <div id="stats"></div>
+    <div id="historyList"></div>
+  </section>
+
+  <footer class="foot">
+    Scoring follows the “Telephonic service evaluation list” (incoming &amp; outgoing): Telephonic process 15 · Communication etiquette 20 · Problem solving 35 · Service attitude 30.
+    The checker is keyword-based, so it is a practice aid and cannot judge tone of voice. No audio or text ever leaves your browser except through your browser's own speech service.
+  </footer>
+</div>
+
+<script src="detectors.js"></script>
+<script src="data-common.js"></script>
+<script src="data-inbound.js"></script>
+<script src="data-outbound.js"></script>
+<script src="samples.js"></script>
+<script src="engine.js"></script>
+<script src="scoring.js"></script>
+<script src="storage.js"></script>
+<script src="speech.js"></script>
+<script src="app.js"></script>
+<script>window.addEventListener("load",function(){if(!(window.MC&&MC.store&&MC.Speech)){document.getElementById("loadWarn").style.display="block";}});</script>
+</body>
+</html>
